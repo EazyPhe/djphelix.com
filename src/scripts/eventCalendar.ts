@@ -1,5 +1,6 @@
 import { getEventVisibility } from '../lib/eventSchedule';
 
+const period = document.querySelector<HTMLElement>('[data-event-period]')?.dataset.eventPeriod === 'past' ? 'past' : 'upcoming';
 const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-tag]'));
 const resetButton = document.querySelector<HTMLButtonElement>('[data-filter-reset]');
 const filterPanel = document.querySelector<HTMLElement>('[data-event-filters]');
@@ -18,14 +19,13 @@ let refreshTimer: number | undefined;
 const refreshEvents = () => {
   window.clearTimeout(refreshTimer);
   const now = Date.now();
-  const { upcoming, visible, nextExpiry } = getEventVisibility(events, activeTags, now);
+  const { total, visible, nextExpiry } = getEventVisibility(events, activeTags, now, period);
   const visibleElements = new Set(visible.map((event) => event.element));
   events.forEach(({ element }) => { element.hidden = !visibleElements.has(element); });
 
-  const total = upcoming.length;
   const message = activeTags.size && total > 0
-    ? `${visible.length} of ${total} upcoming ${total === 1 ? 'event' : 'events'} shown`
-    : `${total} upcoming ${total === 1 ? 'event' : 'events'}`;
+    ? `${visible.length} of ${total} ${period} ${total === 1 ? 'event' : 'events'} shown`
+    : `${total} ${period} ${total === 1 ? 'event' : 'events'}`;
   if (status && status.textContent !== message) status.textContent = message;
   if (filterPanel) filterPanel.hidden = total === 0;
   if (grid) grid.hidden = visible.length === 0;
@@ -33,7 +33,7 @@ const refreshEvents = () => {
   if (noFilterResults) noFilterResults.hidden = total === 0 || visible.length > 0;
   resetButton?.classList.toggle('is-active', activeTags.size === 0);
 
-  // Expire at the actual end time even if the page stays open. The one-minute
+  // Switch date periods at the actual end time even if the page stays open. The one-minute
   // cap also corrects clock changes; resume/back navigation rechecks below.
   if (Number.isFinite(nextExpiry)) {
     refreshTimer = window.setTimeout(refreshEvents, Math.min(60_000, Math.max(1, nextExpiry - now)));

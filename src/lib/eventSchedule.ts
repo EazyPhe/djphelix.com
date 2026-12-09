@@ -1,4 +1,5 @@
 export const EVENT_TIME_ZONE = 'America/New_York';
+export type EventPeriod = 'upcoming' | 'past';
 
 const day = 24 * 60 * 60 * 1000;
 const easternClock = new Intl.DateTimeFormat('en-CA', {
@@ -43,10 +44,21 @@ export function getEventEndTimestamp(event: { date: string; startTime: string; e
   return easternInstant(endDate, event.endTime ?? '00:00');
 }
 
+/** Public calendar order follows the listed local start date/time. */
+export function sortEventsByStart<T extends { date: string; startTime: string }>(
+  events: readonly T[], period: EventPeriod
+): T[] {
+  const direction = period === 'past' ? -1 : 1;
+  return [...events].sort((a, b) => direction * `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`));
+}
+
 export function getEventVisibility<T extends { endsAt: number; tags: readonly string[] }>(
-  events: readonly T[], activeTags: ReadonlySet<string>, now = Date.now()
+  events: readonly T[], activeTags: ReadonlySet<string>, now = Date.now(), period: EventPeriod = 'upcoming'
 ) {
   const upcoming = events.filter((event) => Number.isFinite(event.endsAt) && event.endsAt > now);
-  const visible = upcoming.filter((event) => [...activeTags].every((tag) => event.tags.includes(tag)));
-  return { upcoming, visible, nextExpiry: Math.min(...upcoming.map((event) => event.endsAt)) };
+  const past = events.filter((event) => Number.isFinite(event.endsAt) && event.endsAt <= now);
+  const inPeriod = period === 'past' ? past : upcoming;
+  const visible = inPeriod.filter((event) => [...activeTags].every((tag) => event.tags.includes(tag)));
+  // Even an empty archive must refresh when the next scheduled event ends.
+  return { upcoming, past, visible, total: inPeriod.length, nextExpiry: Math.min(...upcoming.map((event) => event.endsAt)) };
 }

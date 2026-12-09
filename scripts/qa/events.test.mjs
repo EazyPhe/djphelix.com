@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
-import { getEventEndTimestamp, getEventVisibility } from '../../src/lib/eventSchedule.ts';
+import { getEventEndTimestamp, getEventVisibility, sortEventsByStart } from '../../src/lib/eventSchedule.ts';
 import { upcomingEvents } from '../../src/data/events.ts';
 
 const end = (date, startTime, endTime) => getEventEndTimestamp({ date, startTime, endTime });
@@ -73,7 +73,7 @@ test('all 13 historical records remain intact and none is upcoming on review day
 
 // Exercise the actual client controller with deterministic DOM and clock seams.
 // Browser layout is checked separately; these tests prove expiry/resume behavior.
-function calendarHarness(records, initialNow = 200) {
+function calendarHarness(records, initialNow = 200, period = 'upcoming') {
   let now = initialNow;
   let timerId = 0;
   const timers = new Map();
@@ -89,6 +89,7 @@ function calendarHarness(records, initialNow = 200) {
   const buttons = ['Free', 'Outdoor', 'Ticketed'].map((tag) => element({ filterTag: tag }));
   const nodes = Object.fromEntries(['filter-reset', 'event-filters', 'event-grid', 'filter-status', 'no-filter-results', 'no-public-events']
     .map((name) => [`[data-${name}]`, element()]));
+  nodes['[data-event-period]'] = element({ eventPeriod: period });
   const document = {
     hidden: false,
     querySelector: (selector) => nodes[selector],
@@ -100,7 +101,7 @@ function calendarHarness(records, initialNow = 200) {
     clearTimeout: (id) => timers.delete(id),
     addEventListener: (name, callback) => windowListeners.set(name, callback)
   };
-  const source = readFileSync(new URL('../../src/scripts/upcomingEvents.ts', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../../src/scripts/eventCalendar.ts', import.meta.url), 'utf8');
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
   vm.runInNewContext(outputText, {
     document, window, exports: {}, Date: class extends Date { static now() { return now; } },
@@ -161,5 +162,87 @@ test('returning from a suspended tab or browser history expires stale cards', ()
     assert.equal(view.cards[0].hidden, true);
     assert.equal(view.nodes['[data-no-public-events]'].hidden, false);
     assert.equal(view.nodes['[data-filter-status]'].textContent, '0 upcoming events');
+  }
+});
+
+test('past and upcoming partition valid records exactly at the same Eastern end instant', () => {
+  const events = [
+    { id: 'ended', endsAt: end('2026-12-31', '18:00', '21:00'), tags: ['Free'] },
+    { id: 'overnight', endsAt: end('2026-12-31', '22:00', '02:00'), tags: ['Free'] },
+    { id: 'no-end', endsAt: end('2026-12-31', '18:00'), tags: ['Outdoor'] },
+    { id: 'future', endsAt: end('2027-01-02', '18:00', '21:00'), tags: ['Free'] },
+    { id: 'invalid', endsAt: NaN, tags: ['Free'] }
+  ];
+  for (const now of [events[0].endsAt - 1, events[0].endsAt, events[2].endsAt, events[1].endsAt]) {
+    const upcoming = getEventVisibility(events, new Set(), now, 'upcoming').visible;
+    const past = getEventVisibility(events, new Set(), now, 'past').visible;
+    assert.equal(upcoming.length + past.length, 4);
+    assert.equal(upcoming.some((event) => past.includes(event)), false);
+    assert.ok(past.every((event) => event.endsAt <= now));
+    assert.ok(upcoming.every((event) => event.endsAt > now));
+  }
+  assert.deepEqual(getEventVisibility(events, new Set(['Outdoor']), events[2].endsAt, 'past').visible.map((event) => event.id), ['no-end']);
+});
+
+test('archive order is newest start first across dates and same-day appearances', () => {
+  const original = [
+    { id: 'afternoon', date: '2026-10-10', startTime: '14:00' },
+    { id: 'new-year', date: '2027-01-01', startTime: '09:00' },
+    { id: 'evening', date: '2026-10-10', startTime: '18:00' },
+    { id: 'oldest', date: '2026-09-05', startTime: '14:00' }
+  ];
+  const before = [...original];
+  assert.deepEqual(sortEventsByStart(original, 'past').map((event) => event.id), ['new-year', 'evening', 'afternoon', 'oldest']);
+  assert.deepEqual(sortEventsByStart(original, 'upcoming').map((event) => event.id), ['oldest', 'afternoon', 'evening', 'new-year']);
+  assert.deepEqual(original, before);
+  const historical = upcomingEvents.filter((event) => event.date >= '2026-09-05' && event.date <= '2026-10-11');
+  const archive = sortEventsByStart(historical, 'past').map((event) => ({ ...event, endsAt: getEventEndTimestamp(event) }));
+  const listed = getEventVisibility(archive, new Set(), at('2026-12-09T09:00:00Z'), 'past');
+  assert.equal(listed.total, 13);
+  assert.equal(listed.visible[0].slug, 'sailing-cow-2026-10-11');
+  assert.equal(listed.visible[1].slug, 'yarmouth-seaside-festival-bonfire-2026-10-10');
+  assert.equal(listed.visible.at(-1).slug, 'sailing-cow-2026-09-05');
+});
+
+test('archive runtime adds newly ended events and maintains filtered counts and empty states', () => {
+  const view = calendarHarness([
+    { endsAt: 400, tags: ['Free'] },
+    { endsAt: 300, tags: ['Free', 'Outdoor'] },
+    { endsAt: 100, tags: ['Free'] }
+  ], 50, 'past');
+  const node = (name) => view.nodes[`[data-${name}]`];
+  assert.equal(node('filter-status').textContent, '0 past events');
+  assert.ok(view.cards.every((card) => card.hidden));
+  assert.equal(node('no-public-events').hidden, false);
+  assert.equal(node('event-filters').hidden, true);
+  assert.equal(view.timers.size, 1);
+  view.advanceTo(100);
+  assert.equal(node('filter-status').textContent, '1 past event');
+  assert.deepEqual(view.cards.map((card) => card.hidden), [true, true, false]);
+  assert.equal(node('event-filters').hidden, false);
+  view.click('Outdoor');
+  assert.equal(node('filter-status').textContent, '0 of 1 past event shown');
+  assert.equal(node('no-filter-results').hidden, false);
+  view.advanceTo(300);
+  assert.equal(node('filter-status').textContent, '1 of 2 past events shown');
+  assert.deepEqual(view.cards.map((card) => card.hidden), [true, false, true]);
+  assert.equal(node('no-filter-results').hidden, true);
+  view.click();
+  view.advanceTo(400);
+  assert.equal(node('filter-status').textContent, '3 past events');
+  assert.ok(view.cards.every((card) => !card.hidden));
+  assert.equal(view.timers.size, 0);
+});
+
+test('archive resumes into the correct period after suspension or history navigation', () => {
+  for (const event of ['visibilitychange', 'pageshow']) {
+    const view = calendarHarness([{ endsAt: 300, tags: ['Free'] }], 200, 'past');
+    assert.equal(view.cards[0].hidden, true);
+    view.resumeAt(400, event);
+    assert.equal(view.cards[0].hidden, false);
+    assert.equal(view.nodes['[data-filter-status]'].textContent, '1 past event');
+    view.resumeAt(200, event);
+    assert.equal(view.cards[0].hidden, true);
+    assert.equal(view.nodes['[data-no-public-events]'].hidden, false);
   }
 });
