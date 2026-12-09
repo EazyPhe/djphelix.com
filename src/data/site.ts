@@ -1,3 +1,5 @@
+import { readManagedIntakeConfig } from '../lib/inquiryIntake';
+
 const serviceOfferings = [
   {
     id: 'weddings',
@@ -229,6 +231,11 @@ export const site = {
     }
   },
   booking: {
+    // Both public build settings are required to opt in; otherwise FormSubmit stays active.
+    managedIntake: readManagedIntakeConfig({
+      PUBLIC_INQUIRY_ENDPOINT: import.meta.env.PUBLIC_INQUIRY_ENDPOINT,
+      PUBLIC_TURNSTILE_SITE_KEY: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
+    }),
     formEndpoint: 'https://formsubmit.co/estinvilp3@gmail.com',
     method: 'POST' as const,
     provider: 'FormSubmit',
