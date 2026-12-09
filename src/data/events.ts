@@ -27,6 +27,8 @@ export interface UpcomingEvent {
   slug: string;
   title: string;
   date: string;
+  // Dates and 24-hour times are local to America/New_York. An end earlier than
+  // the start is the next day; without an end, the listing expires at midnight.
   startTime: string;
   endTime?: string;
   venue?: string;
@@ -65,7 +67,8 @@ const sailingCowEvents: UpcomingEvent[] = sailingCowDates.map((date) => ({
   tags: ['Afternoon', 'All Ages', 'Restaurant / Bar']
 }));
 
-// Add verified public appearances here. Keep private bookings and unapproved venue details out of this file.
+// Retain verified past records here; the page expires them automatically.
+// Add verified public appearances only. Keep private bookings and unapproved venue details out.
 export const upcomingEvents: UpcomingEvent[] = [
   ...sailingCowEvents,
   {

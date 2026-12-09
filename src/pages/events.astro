@@ -1,14 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { eventFilterGroups, upcomingEvents } from '../data/events';
+import { getEventEndTimestamp } from '../lib/eventSchedule';
 
-const sortedEvents = [...upcomingEvents].sort((a, b) =>
-  new Date(`${a.date}T${a.startTime}`).getTime() - new Date(`${b.date}T${b.startTime}`).getTime()
-);
+// Keep all verified records in the static output. The browser reveals only
+// unexpired events, so an old build never advertises past dates as upcoming.
+const sortedEvents = upcomingEvents
+  .map((event) => ({ ...event, endsAt: getEventEndTimestamp(event) }))
+  .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`));
 
 const formatDate = (date: string) =>
-  new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(
-    new Date(`${date}T12:00:00`)
+  new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${date}T12:00:00Z`)
   );
 
 const formatTime = (time: string) => {
@@ -33,7 +36,7 @@ const formatTime = (time: string) => {
 
   <section class="events-browser" aria-labelledby="event-filter-heading">
     <div class="site-shell">
-      <div class="filter-panel">
+      <div class="filter-panel" data-event-filters hidden>
         <div class="filter-heading-row">
           <div>
             <p class="section-number">Find an event</p>
@@ -55,14 +58,17 @@ const formatTime = (time: string) => {
           ))}
         </div>
 
-        <p class="filter-status" data-filter-status aria-live="polite">
-          {sortedEvents.length === 1 ? '1 upcoming event' : `${sortedEvents.length} upcoming events`}
-        </p>
       </div>
 
-      <div class="event-grid" data-event-grid>
+      <p class="filter-status" data-filter-status role="status" aria-live="polite" aria-atomic="true">Checking public dates…</p>
+      <p class="event-timezone">All event times are Eastern Time (America/New_York).</p>
+      <noscript>
+        <p>Enable JavaScript to check current public dates, or <a href="/contact/">contact DJ Phelix about upcoming appearances and booking inquiries</a>.</p>
+      </noscript>
+
+      <div class="event-grid" data-event-grid hidden>
         {sortedEvents.map((event) => (
-          <article class="event-card" data-event-card data-tags={event.tags.join('|')}>
+          <article class="event-card" data-event-card data-tags={event.tags.join('|')} data-ends-at={event.endsAt} hidden>
             <div class="event-date-block">
               <time datetime={event.date}>{formatDate(event.date)}</time>
             </div>
@@ -82,13 +88,13 @@ const formatTime = (time: string) => {
         ))}
       </div>
 
-      <div class:list={['events-empty', { 'is-hidden': sortedEvents.length > 0 }]} data-no-public-events>
+      <div class="events-empty" data-no-public-events hidden>
         <p class="section-number">Calendar update</p>
         <h2>No upcoming public dates are posted yet.</h2>
-        <p>New public appearances will show up here as they are confirmed. Private bookings are not displayed.</p>
+        <p>New public appearances will show up here as they are confirmed. Private bookings are not displayed. <a href="/contact/">Ask about availability for your event.</a></p>
       </div>
 
-      <div class="events-empty is-hidden" data-no-filter-results>
+      <div class="events-empty" data-no-filter-results hidden>
         <p class="section-number">No matches</p>
         <h2>Nothing matches those filters yet.</h2>
         <p>Try removing one or more filters, or choose “All events” to reset the list.</p>
@@ -98,53 +104,7 @@ const formatTime = (time: string) => {
 </BaseLayout>
 
 <script>
-  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-tag]'));
-  const resetButton = document.querySelector<HTMLButtonElement>('[data-filter-reset]');
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-event-card]'));
-  const status = document.querySelector<HTMLElement>('[data-filter-status]');
-  const noFilterResults = document.querySelector<HTMLElement>('[data-no-filter-results]');
-  const noPublicEvents = document.querySelector<HTMLElement>('[data-no-public-events]');
-  const activeTags = new Set<string>();
-
-  const applyFilters = () => {
-    let visibleCount = 0;
-    cards.forEach((card) => {
-      const cardTags = new Set((card.dataset.tags || '').split('|').filter(Boolean));
-      const matches = [...activeTags].every((tag) => cardTags.has(tag));
-      card.hidden = !matches;
-      if (matches) visibleCount += 1;
-    });
-
-    const total = cards.length;
-    if (status) {
-      status.textContent = activeTags.size
-        ? `${visibleCount} of ${total} upcoming ${total === 1 ? 'event' : 'events'} shown`
-        : `${total} upcoming ${total === 1 ? 'event' : 'events'}`;
-    }
-
-    noFilterResults?.classList.toggle('is-hidden', total === 0 || visibleCount > 0 || activeTags.size === 0);
-    noPublicEvents?.classList.toggle('is-hidden', total > 0);
-    resetButton?.classList.toggle('is-active', activeTags.size === 0);
-  };
-
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const tag = button.dataset.filterTag;
-      if (!tag) return;
-      if (activeTags.has(tag)) activeTags.delete(tag);
-      else activeTags.add(tag);
-      button.setAttribute('aria-pressed', String(activeTags.has(tag)));
-      applyFilters();
-    });
-  });
-
-  resetButton?.addEventListener('click', () => {
-    activeTags.clear();
-    filterButtons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
-    applyFilters();
-  });
-
-  applyFilters();
+  import '../scripts/upcomingEvents';
 </script>
 
 <style>
@@ -169,7 +129,8 @@ const formatTime = (time: string) => {
   .filter-status { margin: 1.5rem 0 0; opacity: .7; }
   .event-grid { display: grid; gap: 1rem; margin-top: 2rem; }
   .event-card { display: grid; grid-template-columns: minmax(120px, .28fr) 1fr; border: 1px solid rgba(255,255,255,.2); }
-  .event-card[hidden] { display: none; }
+  .event-card[hidden], .event-grid[hidden], .filter-panel[hidden], .events-empty[hidden] { display: none; }
+  .event-timezone { font-size: .9rem; opacity: .7; }
   .event-date-block { padding: 1.5rem; border-right: 1px solid rgba(255,255,255,.2); font-size: 1.05rem; font-weight: 600; }
   .event-card-body { padding: 1.5rem; }
   .event-card-topline { display: flex; justify-content: space-between; gap: 1rem; align-items: start; margin-bottom: 1rem; }
@@ -182,7 +143,6 @@ const formatTime = (time: string) => {
   .events-empty { margin-top: 2rem; padding: clamp(2rem, 5vw, 4rem); border: 1px solid rgba(255,255,255,.2); text-align: center; }
   .events-empty h2 { margin: .35rem auto .75rem; max-width: 700px; }
   .events-empty p:last-child { max-width: 620px; margin-left: auto; margin-right: auto; }
-  .is-hidden { display: none; }
   @media (max-width: 720px) {
     .filter-heading-row { align-items: start; flex-direction: column; }
     .filter-reset { width: 100%; }
