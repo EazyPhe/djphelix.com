@@ -2,44 +2,53 @@
 import { hasBookingEndpoint, hasInquiryEmail, site } from '../data/site';
 
 const endpoint = site.booking.formEndpoint;
-const formAction = hasBookingEndpoint ? endpoint : undefined;
-const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inquiry';
+const managedIntake = site.booking.managedIntake;
+const usesNativeDelivery = hasBookingEndpoint && !managedIntake;
+const formAction = usesNativeDelivery ? endpoint : undefined;
+const submitLabel = hasBookingEndpoint || managedIntake ? 'Send booking inquiry' : 'Prepare inquiry';
 ---
 
 <form
   class="booking-form"
   action={formAction}
-  method={site.booking.method}
+  method={managedIntake ? 'dialog' : site.booking.method}
   accept-charset="UTF-8"
   data-booking-form
-  data-booking-endpoint={endpoint}
+  data-booking-endpoint={usesNativeDelivery ? endpoint : undefined}
+  data-managed-inquiry={managedIntake?.endpoint}
+  data-turnstile-site-key={managedIntake?.siteKey}
 >
-  {hasBookingEndpoint && (
+  {usesNativeDelivery && (
     <>
       <input type="hidden" name="_subject" value={site.booking.subject} />
       <input type="hidden" name="_next" value={site.booking.successUrl} />
       <input type="hidden" name="_url" value={site.booking.sourceUrl} />
       <input type="hidden" name="_template" value="table" />
       <input type="hidden" name="_autoresponse" value={site.booking.autoresponse} />
-      <div class="form-honeypot" aria-hidden="true">
-        <label for="booking-website">Leave this field empty</label>
-        <input id="booking-website" type="text" name="_honey" tabindex="-1" autocomplete="off" />
-      </div>
+
     </>
   )}
 
+  {(usesNativeDelivery || managedIntake) && (
+    <div class="form-honeypot" aria-hidden="true">
+      <label for="booking-website">Leave this field empty</label>
+      <input id="booking-website" type="text" name={managedIntake ? 'website' : '_honey'} tabindex="-1" autocomplete="off" maxlength={managedIntake ? 500 : undefined} />
+    </div>
+  )}
+
+  <fieldset class="booking-fields" aria-label="Event inquiry details" disabled={Boolean(managedIntake)} data-inquiry-fields>
   <div class="form-grid">
     <label>
       <span>Name <em aria-hidden="true">*</em></span>
-      <input name="name" autocomplete="name" required />
+      <input name="name" maxlength={managedIntake ? 160 : undefined} autocomplete="name" required />
     </label>
     <label>
       <span>Email <em aria-hidden="true">*</em></span>
-      <input name="email" type="email" inputmode="email" autocomplete="email" required />
+      <input name="email" maxlength={managedIntake ? 320 : undefined} type="email" inputmode="email" autocomplete="email" required />
     </label>
     <label>
       <span>Phone <small>(optional)</small></span>
-      <input name="phone" type="tel" autocomplete="tel" />
+      <input name="phone" maxlength={managedIntake ? 40 : undefined} type="tel" autocomplete="tel" />
     </label>
     <label>
       <span>Event type <em aria-hidden="true">*</em></span>
@@ -54,25 +63,31 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
     </label>
     <label>
       <span>Venue or location <em aria-hidden="true">*</em></span>
-      <input name="location" autocomplete="address-level2" required />
+      <input name="location" maxlength={managedIntake ? 500 : undefined} autocomplete="address-level2" required />
     </label>
     <label>
       <span>Guest count <small>(optional)</small></span>
-      <input name="guestCount" type="number" min="1" inputmode="numeric" />
+      <input name="guestCount" type="number" min="1" max={managedIntake ? 100000 : undefined} step="1" inputmode="numeric" />
     </label>
     <label class="form-message">
       <span>Tell us about the event <em aria-hidden="true">*</em></span>
-      <textarea name="message" rows="5" required></textarea>
+      <textarea name="message" maxlength={managedIntake ? 8000 : undefined} rows="5" required></textarea>
     </label>
   </div>
 
+  </fieldset>
+
+  {managedIntake && <div class="inquiry-challenge" data-inquiry-challenge aria-label="Spam protection"></div>}
+
   <div class="form-action-row">
-    <button class="button button-primary" type={hasBookingEndpoint ? 'submit' : 'button'} data-booking-submit>
+    <button class="button button-primary" type={usesNativeDelivery ? 'submit' : 'button'} disabled={Boolean(managedIntake)} data-booking-submit>
       {submitLabel}
     </button>
     <div>
-      <p class="form-status" data-booking-status role="status" aria-live="polite">
-        {hasBookingEndpoint
+      <p class="form-status" data-booking-status role="status" aria-live="polite" aria-atomic="true">
+        {managedIntake
+          ? 'Loading the secure inquiry form. You can also use the direct email option below.'
+          : hasBookingEndpoint
           ? 'Your inquiry will be sent to DJ Phelix for review. Sending does not reserve a date or confirm availability, pricing, or services. A brief anti-spam check may appear.'
           : 'No booking endpoint is connected yet. This form will not claim to send your message.'}
       </p>
@@ -90,7 +105,13 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
     <a href="/privacy/">Read the privacy notice.</a>
   </p>
 
-  {!hasBookingEndpoint && (
+  {managedIntake && (
+    <noscript>
+      <p class="noscript-note">JavaScript is required to send this form securely. Nothing has been sent. <a href={`mailto:${site.contact.inquiryEmail}`}>Email {site.contact.inquiryEmail}</a> or <a href={`tel:${site.contact.phone}`}>call {site.contact.phoneDisplay}</a> to start an inquiry.</p>
+    </noscript>
+  )}
+
+  {!hasBookingEndpoint && !managedIntake && (
     <noscript>
       <p class="noscript-note">This form cannot send without a configured delivery route. Use the direct email option instead.</p>
     </noscript>
@@ -98,6 +119,8 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
 </form>
 
 <script>
+  import '../scripts/bookingInquiry';
+
   const form = document.querySelector<HTMLFormElement>('[data-booking-form]');
   const submit = document.querySelector<HTMLButtonElement>('[data-booking-submit]');
   const status = document.querySelector<HTMLElement>('[data-booking-status]');
@@ -108,7 +131,7 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
     status.dataset.error = String(isError);
   };
 
-  if (form && submit && !form.dataset.bookingEndpoint) {
+  if (form && submit && !form.dataset.bookingEndpoint && !form.dataset.managedInquiry) {
     submit.addEventListener('click', () => {
       if (!form.checkValidity()) {
         form.reportValidity();
@@ -125,6 +148,10 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
 </script>
 
 <style>
+  .booking-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .inquiry-challenge { margin: 1.25rem 0; }
+  .booking-form [hidden] { display: none; }
+
   .form-honeypot {
     position: absolute;
     left: -10000px;

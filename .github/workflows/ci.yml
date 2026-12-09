@@ -48,6 +48,9 @@ jobs:
       - name: Test agent coordination guardrails
         run: npm run coordination:test
 
+      - name: Test public inquiry intake behavior
+        run: node --experimental-strip-types --test scripts/qa/inquiryIntake.test.mjs
+
       - name: Run Astro and TypeScript checks
         run: npm run check
 

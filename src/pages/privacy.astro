@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
 
-const effectiveDate = 'September 4, 2026';
+const managedIntake = site.booking.managedIntake;
+const effectiveDate = managedIntake ? 'December 9, 2026' : 'September 4, 2026';
 ---
 
 <BaseLayout
@@ -61,6 +62,18 @@ const effectiveDate = 'September 4, 2026';
       </article>
 
       <article class="privacy-card">
+        {managedIntake ? (
+          <>
+            <p class="section-number">Inquiry processing</p>
+            <h2>The private inquiry system receives the form.</h2>
+            <p>Submitted event and contact details are sent to DJ Phelix’s inquiry service and stored for review by the owner and any authorized assistant. Cloudflare Turnstile processes browser and technical information to help protect the form from automated submissions. A successful form submission confirms receipt for review; it does not promise an automatic email or confirm a booking.</p>
+            <div class="privacy-links">
+              <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer">Cloudflare privacy policy</a>
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google privacy policy for direct email</a>
+            </div>
+          </>
+        ) : (
+          <>
         <p class="section-number">Temporary delivery route</p>
         <h2>FormSubmit and Gmail process the inquiry.</h2>
         <p>The static website uses FormSubmit to transmit booking-form entries to the current DJ Phelix Gmail inbox. FormSubmit states that submission records may remain in its submission archive for 30 days. The delivered email may remain in Gmail until it is deleted or retained for a legitimate business, accounting, dispute, or legal purpose.</p>
@@ -68,6 +81,8 @@ const effectiveDate = 'September 4, 2026';
           <a href="https://formsubmit.co/documentation" target="_blank" rel="noreferrer">FormSubmit documentation</a>
           <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google privacy policy</a>
         </div>
+          </>
+        )}
       </article>
 
       <article class="privacy-card">
