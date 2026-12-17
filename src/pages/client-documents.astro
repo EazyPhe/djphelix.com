@@ -2,64 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArrowIcon from '../components/ArrowIcon.astro';
 import { site } from '../data/site';
-
-const inquiryEmail = site.contact.inquiryEmail.trim();
-
-const buildMailto = (subject: string, body: string) =>
-  inquiryEmail
-    ? `mailto:${encodeURIComponent(inquiryEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    : undefined;
-
-const returnFormBody = [
-  'Hello DJ Phelix,',
-  '',
-  'I am returning a completed planning document for review.',
-  '',
-  'Name: ',
-  'Event name or client: ',
-  'Event date: ',
-  'Venue: ',
-  'Document attached: ',
-  'Questions or changes that need attention: ',
-  '',
-  'I saved the completed PDF before attaching it. I have not included tax IDs, banking details, payment-card information, identification, or other sensitive records.'
-].join('\r\n');
-
-const w9RequestBody = [
-  'Hello DJ Phelix,',
-  '',
-  'Please review my request for a W-9 for vendor setup.',
-  '',
-  'Requester name: ',
-  'Venue / business name: ',
-  'Business email: ',
-  'Reason for requesting a W-9: ',
-  'Event name and date (when applicable): ',
-  'Submission deadline: ',
-  '',
-  'I understand that this request requires manual review and does not grant document access automatically.'
-].join('\r\n');
-
-const vendorInquiryBody = [
-  'Hello DJ Phelix,',
-  '',
-  'I need help with vendor onboarding or event administration.',
-  '',
-  'Requester name: ',
-  'Venue / business name: ',
-  'Business email: ',
-  'Event name and date: ',
-  'Requirement: vendor registration / contract / purchase order / invoice / insurance requirement / other',
-  'Deadline: ',
-  'Portal or submission instructions: ',
-  'Notes: ',
-  '',
-  'I will not include tax IDs, banking details, passwords, or other sensitive information in this email.'
-].join('\r\n');
-
-const returnFormHref = buildMailto('Completed planning form | DJ Phelix', returnFormBody);
-const w9RequestHref = buildMailto('W-9 request | DJ Phelix', w9RequestBody);
-const vendorInquiryHref = buildMailto('Vendor onboarding inquiry | DJ Phelix', vendorInquiryBody);
+import { returnFormHref, vendorInquiryHref, w9RequestHref } from '../lib/documentEmail';
 
 const planningDocuments = [
   {
@@ -73,7 +16,7 @@ const planningDocuments = [
     filename: 'DJ_Phelix_Event_Music_Service_Request_Form.pdf',
     pages: '5 pages',
     version: 'Public form',
-    revised: 'September 2026',
+    revised: 'December 2026',
     includes: [
       'Event profile, audience context, atmosphere, and priorities',
       'Timeline for entrances, formalities, dancing, and closing',
@@ -92,7 +35,7 @@ const planningDocuments = [
     filename: 'DJ_Phelix_Wedding_Cue_Pronunciation_Addendum.pdf',
     pages: '3 pages',
     version: 'Version 1.0',
-    revised: 'September 2026',
+    revised: 'December 2026',
     includes: [
       'Couple and wedding-party names with phonetic pronunciations',
       'Ceremony processional, recessional, and media cues',
@@ -111,7 +54,7 @@ const planningDocuments = [
     filename: 'DJ_Phelix_Event_Planning_Milestone_Checklist.pdf',
     pages: '2 pages',
     version: 'Version 1.0',
-    revised: 'September 2026',
+    revised: 'December 2026',
     includes: [
       'Immediately-after-booking decisions and contacts',
       'Early planning for atmosphere, music, services, and venue needs',
@@ -132,7 +75,7 @@ const agreementDocument = {
   filename: 'DJ_Phelix_Event_Service_Agreement_Template.pdf',
   pages: '4 pages',
   version: 'Sample only',
-  revised: 'September 2026',
+  revised: 'December 2026',
   includes: [
     'Illustrative event scope, schedule, access, and service fields',
     'Illustrative fees, retainer, balance, overtime, and cancellation fields',
@@ -153,7 +96,7 @@ const venueDocuments = [
     filename: 'DJ_Phelix_Venue_Technical_Logistics_Advance.pdf',
     pages: '4 pages',
     version: 'Version 1.0',
-    revised: 'September 2026',
+    revised: 'December 2026',
     includes: [
       'Venue and facilities contacts plus access windows',
       'Load-in route, parking, performance area, and electrical service',
@@ -172,7 +115,7 @@ const venueDocuments = [
     filename: 'DJ_Phelix_One_Sheet.pdf',
     pages: '1 page',
     version: 'Version 1.0',
-    revised: 'September 2026',
+    revised: 'December 2026',
     includes: [
       'Confirmed service categories and service area',
       'Direct phone, email, website, and contact-card information',
@@ -412,7 +355,7 @@ const faqs = [
         {returnFormHref ? (
           <>
             <a class="button button-primary" href={returnFormHref}>Return completed form <ArrowIcon size={16} /></a>
-            <p class="action-note">The attachment must be added manually in your email application.</p>
+            <p class="action-note">Attach the saved PDF and send it to {site.contact.email.events}.</p>
           </>
         ) : (
           <>
@@ -497,7 +440,7 @@ const faqs = [
       <div>
         <p>Do not place Social Security numbers, EINs, banking details, passwords, copies of identification, tax forms, voided checks, or payment-card information in any public planning PDF.</p>
         <p>Downloading, completing, or returning a public planning document does not reserve a date, amend a signed agreement, add equipment or services, or authorize overtime.</p>
-        <a class="text-link" href="/contact/">Need help choosing a resource? Contact DJ Phelix.</a>
+        <a class="text-link" href={`mailto:${site.contact.email.info}`}>Need help choosing a resource? Email DJ Phelix.</a>
       </div>
     </div>
   </section>

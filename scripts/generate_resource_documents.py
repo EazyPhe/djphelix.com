@@ -9,6 +9,8 @@ from reportlab.lib.pagesizes import letter
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
+from contact_emails import EMAILS
+
 ROOT = Path(__file__).resolve().parents[0]
 REPO_ROOT = ROOT.parent
 OUTPUT_DIR = REPO_ROOT / 'public' / 'documents'
@@ -33,9 +35,8 @@ SOFT_PINK = HexColor('#fff0fb')
 SOFT_VIOLET = HexColor('#f4efff')
 
 VERSION = '1.0'
-REVISION = 'September 2026'
+REVISION = 'December 2026'
 WEBSITE = 'djphelix.com'
-EMAIL = 'estinvilp3@gmail.com'
 PHONE = '+1 774-268-1245'
 
 
@@ -91,13 +92,13 @@ def _header(
     c.drawRightString(PAGE_W - MARGIN, PAGE_H - 69, f'Page {page_number} of {page_count}')
 
 
-def _footer(c: canvas.Canvas, safety: str | None = None) -> None:
+def _footer(c: canvas.Canvas, email: str, safety: str | None = None) -> None:
     c.setStrokeColor(LINE)
     c.setLineWidth(0.6)
     c.line(MARGIN, 30, PAGE_W - MARGIN, 30)
     c.setFillColor(MUTED)
     c.setFont('Helvetica', 7.2)
-    c.drawString(MARGIN, 18, f'{WEBSITE}  |  {PHONE}  |  {EMAIL}')
+    c.drawString(MARGIN, 18, f'{WEBSITE}  |  {PHONE}  |  {email}')
     if safety:
         c.drawRightString(PAGE_W - MARGIN, 18, safety)
 
@@ -256,7 +257,7 @@ def _notice(c: canvas.Canvas, text: str, y: float, color: Color = SOFT_PINK) -> 
 
 def _new_page(c: canvas.Canvas, title: str, subtitle: str, code: str, page: int, count: int, safety: str) -> float:
     _header(c, title, subtitle, code, page, count)
-    _footer(c, safety)
+    _footer(c, EMAILS['weddings' if code == 'DP-WCA' else 'events'], safety)
     return PAGE_H - 118
 
 
@@ -725,7 +726,7 @@ def generate_one_sheet() -> Path:
     c.setFillColor(HexColor('#d7c9d9'))
     c.setFont('Helvetica', 10)
     c.drawString(MARGIN, contact_y, PHONE)
-    c.drawString(MARGIN, contact_y - 25, EMAIL)
+    c.drawString(MARGIN, contact_y - 25, EMAILS['bookings'])
     c.drawString(MARGIN, contact_y - 50, WEBSITE)
     c.setFont('Helvetica-Bold', 8)
     c.setFillColor(BRAND_YELLOW)

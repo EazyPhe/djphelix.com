@@ -8,7 +8,7 @@ import { hasInquiryEmail, site } from '../data/site';
       <p class="section-number">07</p>
       <div>
         <h2 id="footer-cta-heading">Tell us what the room needs.</h2>
-        <p>Start with the event details. The delivery route can be added when Phelix is ready to receive inquiries.</p>
+        <p>Share your date, venue and event type to check availability.</p>
       </div>
       <a class="button button-primary" href="/contact/">Start a booking inquiry</a>
     </section>
@@ -45,7 +45,7 @@ import { hasInquiryEmail, site } from '../data/site';
           </li>
           <li>
             {site.contact.phone ? (
-              <a href={`tel:${site.contact.phone}`}>{site.contact.phone}</a>
+              <a href={`tel:${site.contact.phone}`}>{site.contact.phoneDisplay}</a>
             ) : (
               <span>Phone to be added</span>
             )}
@@ -63,7 +63,7 @@ import { hasInquiryEmail, site } from '../data/site';
     <div class="footer-meta">
       <span>© {new Date().getFullYear()} {site.name}</span>
       <span>Based in {site.basedIn}</span>
-      <a href="/privacy/">Privacy placeholder</a>
+      <a href="/privacy/">Privacy notice</a>
     </div>
   </div>
 </footer>

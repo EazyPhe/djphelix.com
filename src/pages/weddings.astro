@@ -17,7 +17,10 @@ const weddingSteps = [
         <p class="section-number">Weddings</p>
         <h1 id="weddings-heading">A wedding set with room to feel like yours.</h1>
         <p>From the first arrival to the last song, the music can follow the parts of the day that matter most to you and the people you invited.</p>
-        <a class="button button-primary" href="/contact/">{site.primaryAction}<ArrowIcon /></a>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/contact/">{site.primaryAction}<ArrowIcon /></a>
+          <a class="button button-secondary" href={`mailto:${site.contact.email.weddings}`}>Email about a wedding</a>
+        </div>
       </div>
       <figure class="page-hero-image"><img src="/images/wedding-celebration.png" width="1536" height="1024" alt="A warmly lit wedding celebration viewed from behind the guests" fetchpriority="high" /></figure>
     </div>

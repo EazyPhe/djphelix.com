@@ -4,50 +4,17 @@ import BookingForm from '../components/BookingForm.astro';
 import ContactCard from '../components/ContactCard.astro';
 import ArrowIcon from '../components/ArrowIcon.astro';
 import { site } from '../data/site';
+import { vendorInquiryHref, w9RequestHref } from '../lib/documentEmail';
 
-// Use only the owner-approved contact address. Never store completed tax,
-// insurance, banking, signature, or document-access data in this public site.
-const inquiryEmail = site.contact.inquiryEmail.trim();
-
-const w9RequestBody = [
-  'Hello DJ Phelix,',
-  '',
-  'Please review my request for a W-9 for vendor setup.',
-  '',
-  'Requester name: ',
-  'Venue / business name: ',
-  'Business email: ',
-  'Reason for requesting a W-9: ',
-  'Event name and date (when applicable): ',
-  'Submission deadline: ',
-  '',
-  'I understand that this request requires manual review and does not grant document access automatically.'
-].join('\r\n');
-
-const vendorInquiryBody = [
-  'Hello DJ Phelix,',
-  '',
-  'I need help with vendor onboarding or event administration.',
-  '',
-  'Requester name: ',
-  'Venue / business name: ',
-  'Business email: ',
-  'Event name and date: ',
-  'Requirement: vendor registration / contract / purchase order / invoice / insurance requirement / other',
-  'Deadline: ',
-  'Portal or submission instructions: ',
-  'Notes: ',
-  '',
-  'I will not include tax IDs, banking details, passwords, or other sensitive information in this email.'
-].join('\r\n');
-
-const buildMailto = (subject: string, body: string) =>
-  inquiryEmail
-    ? `mailto:${encodeURIComponent(inquiryEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    : undefined;
-
-const w9RequestHref = buildMailto('W-9 request | DJ Phelix', w9RequestBody);
-const vendorInquiryHref = buildMailto('Vendor onboarding inquiry | DJ Phelix', vendorInquiryBody);
+const { email } = site.contact;
+const directContacts = [
+  ['Bookings & availability', email.bookings],
+  ['Weddings', email.weddings],
+  ['Events & planning', email.events],
+  ['Invoices & payments', email.billing],
+  ['Business & vendors', email.business],
+  ['General questions', email.info]
+] as const;
 ---
 
 <BaseLayout title="Contact & Booking Inquiry | DJ Phelix" description="Save the DJ Phelix contact card, start a booking inquiry, or request venue and vendor documentation for a Cape Cod event.">
@@ -68,9 +35,17 @@ const vendorInquiryHref = buildMailto('Vendor onboarding inquiry | DJ Phelix', v
   <section class="section booking-section" aria-labelledby="booking-form-heading">
     <div class="site-shell booking-layout">
       <div class="booking-intro">
-        <p class="section-number">What to share</p>
-        <h2 id="booking-form-heading">The details that help make the next conversation useful.</h2>
-        <p>Include your event type, date, venue or location, and the atmosphere you want to create. The form now sends those details to the current DJ Phelix inquiry inbox for review. Sending an inquiry does not reserve the date or confirm availability, pricing, or services.</p>
+        <p class="section-number">Contact DJ Phelix</p>
+        <h2 id="booking-form-heading">Check availability.</h2>
+        <p>Use the form for a new booking or email me directly. Include your date, venue and the kind of event you’re planning.</p>
+        <dl class="contact-emails">
+          {directContacts.map(([topic, address]) => (
+            <div>
+              <dt>{topic}</dt>
+              <dd><a href={`mailto:${address}`}>{address}</a></dd>
+            </div>
+          ))}
+        </dl>
       </div>
       <BookingForm />
     </div>
@@ -100,7 +75,7 @@ const vendorInquiryHref = buildMailto('Vendor onboarding inquiry | DJ Phelix', v
             {w9RequestHref ? (
               <>
                 <a class="button button-primary" href={w9RequestHref} aria-describedby="w9-delivery-note">Request W-9</a>
-                <p id="w9-delivery-note" class="vendor-note">Opens a prefilled email. The request requires manual review and does not grant access automatically.</p>
+                <p id="w9-delivery-note" class="vendor-note">Opens a request to {email.billing} for manual review.</p>
               </>
             ) : (
               <>
@@ -119,7 +94,7 @@ const vendorInquiryHref = buildMailto('Vendor onboarding inquiry | DJ Phelix', v
             {vendorInquiryHref ? (
               <>
                 <a class="button button-secondary" href={vendorInquiryHref} aria-describedby="vendor-inquiry-note">Start vendor inquiry</a>
-                <p id="vendor-inquiry-note" class="vendor-note">Opens a prefilled email to the current DJ Phelix inquiry address.</p>
+                <p id="vendor-inquiry-note" class="vendor-note">Opens a prefilled email to {email.business}.</p>
               </>
             ) : (
               <>
@@ -137,6 +112,48 @@ const vendorInquiryHref = buildMailto('Vendor onboarding inquiry | DJ Phelix', v
 </BaseLayout>
 
 <style>
+  .contact-emails {
+    margin: var(--space-2) 0 0;
+  }
+
+  .contact-emails > div {
+    padding-block: 0.65rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .contact-emails dt {
+    color: var(--paper-dim);
+    font-size: 0.8rem;
+  }
+
+  .contact-emails dd {
+    margin: 0.15rem 0 0;
+  }
+
+  .contact-emails a {
+    color: var(--brand-pink-bright);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-emails a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-height: 840px) {
+    .booking-intro {
+      position: static;
+    }
+  }
+
+  @media (min-width: 600px) and (max-width: 760px) {
+    .contact-emails {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-2);
+    }
+  }
+
   .vendor-section {
     border-top: 1px solid var(--line);
     scroll-margin-top: 7rem;
@@ -189,6 +206,7 @@ const vendorInquiryHref = buildMailto('Vendor onboarding inquiry | DJ Phelix', v
   }
 
   .vendor-note {
+    overflow-wrap: anywhere;
     margin: 1rem 0 0;
     font-size: 0.875rem;
   }

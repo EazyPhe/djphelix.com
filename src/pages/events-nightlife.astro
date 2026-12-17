@@ -11,7 +11,10 @@ import { site } from '../data/site';
         <p class="section-number">Events &amp; nightlife</p>
         <h1 id="events-heading">The room sets the energy. The set meets it there.</h1>
         <p>Private events, nightlife, and themed celebrations deserve a sound that feels considered—never copy-and-paste.</p>
-        <a class="button button-primary" href="/contact/">{site.primaryAction}<ArrowIcon /></a>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/contact/">{site.primaryAction}<ArrowIcon /></a>
+          <a class="button button-secondary" href={`mailto:${site.contact.email.events}`}>Email about an event</a>
+        </div>
       </div>
       <figure class="page-hero-image"><img src="/images/events-nightlife.png" width="1536" height="1024" alt="A contemporary event room with anonymous guests under controlled blue and warm lighting" fetchpriority="high" /></figure>
     </div>
