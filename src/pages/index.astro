@@ -4,6 +4,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactCard from '../components/ContactCard.astro';
 import { site } from '../data/site';
 
+const featured = site.media.highlights.find(clip => clip.id === 'bring-the-energy')!;
+const wide = featured.formats[0];
+
 const principles = [
   {
     title: 'Prepare with purpose',
@@ -35,7 +38,7 @@ const steps = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout title="Cape Cod Wedding and Event DJ | DJ Phelix">
   <section class="home-hero" aria-labelledby="hero-heading">
     <div class="hero-media" aria-hidden="true">
       <img
@@ -71,9 +74,9 @@ const steps = [
     </div>
     <div class="site-shell hero-content">
       <div class="hero-copy">
-        <p class="section-number">01</p>
+        <p class="section-number">Cape Cod · DJ &amp; MC</p>
         <h1 id="hero-heading"><span>Creating moments</span> <span>that feel</span> <span><strong>priceless.</strong></span></h1>
-        <p class="hero-lead">Happiness, laughter, connection, and lasting memories are at the heart of every great celebration. DJ Phelix brings thoughtful preparation, instinctive music selection, and positive energy to every event—helping turn important moments into unforgettable experiences.</p>
+        <p class="hero-lead">From a first dance on Cape Cod to the last singalong at your favorite bar, I’ll build a set around your guests. Tell me the date, the town and the song that has to make the list.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="/contact/">{site.primaryAction}<ArrowIcon /></a>
           <a class="button button-secondary" href="/services/">Explore services<ArrowIcon /></a>
@@ -174,11 +177,15 @@ const steps = [
     <div class="site-shell media-ready-inner">
       <div class="media-ready-copy">
         <p class="section-number">06</p>
-        <h2 id="media-ready-heading">Approved media, when it is ready to share.</h2>
-        <p>Photos, video and mixes will live here once Phelix supplies them.</p>
-        <a class="button button-secondary" href="/mixes/">Explore the media space<ArrowIcon /></a>
+        <h2 id="media-ready-heading">See the dance floor.</h2>
+        <p>Watch {featured.title} for 30 seconds of singalongs and hands in the air. Then take a look behind the booth.</p>
+        <a class="button button-secondary" href="/highlights/">Watch all highlights<ArrowIcon /></a>
       </div>
-      <div class="signal-art" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <video aria-label={featured.title + ' — DJ Phelix event highlight'} controls playsinline preload="none"
+        width={wide.width} height={wide.height} poster={wide.poster} style="width:100%;height:auto;display:block;border-radius:0.5rem">
+        <source src={wide.src} type="video/mp4" />
+        <a href={wide.src}>Open {featured.title}</a>
+      </video>
     </div>
   </section>
 
@@ -189,7 +196,7 @@ const steps = [
           <p class="section-number">07</p>
           <h2 id="process-heading">A straightforward way to start.</h2>
         </div>
-        <p>There is no claimed real-time calendar here—just a clear place to begin the inquiry.</p>
+        <p>I’ll check your date against my calendar and get back to you about availability. We’ll confirm the details in writing before your date is reserved.</p>
       </div>
       <ol class="process-list">
         {steps.map((step, index) => (
@@ -204,5 +211,13 @@ const steps = [
     </div>
   </section>
 
+  {site.testimonials.length > 0 && (
+    <section class="section site-shell" aria-label="Client reviews">
+      <h2>From the people who were there</h2>
+      {site.testimonials.map(({quote, attribution}) => (
+        <figure><blockquote>{quote}</blockquote><figcaption>{attribution}</figcaption></figure>
+      ))}
+    </section>
+  )}
   <ContactCard variant="home" />
 </BaseLayout>

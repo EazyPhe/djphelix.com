@@ -39,7 +39,16 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
     </label>
     <label>
       <span>Phone <small>(optional)</small></span>
-      <input name="phone" type="tel" autocomplete="tel" />
+      <input name="phone" type="tel" autocomplete="tel" aria-describedby="phone-hint" />
+      <small id="phone-hint">Needed if you prefer a call or text.</small>
+    </label>
+    <label>
+      <span>Preferred contact</span>
+      <select name="contactPreference">
+        <option>Email</option>
+        <option disabled>Text</option>
+        <option disabled>Call</option>
+      </select>
     </label>
     <label>
       <span>Event type <em aria-hidden="true">*</em></span>
@@ -49,8 +58,26 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
       </select>
     </label>
     <label>
-      <span>Event date <em aria-hidden="true">*</em></span>
+      <span>Date flexibility</span>
+      <select name="flexibleDate">
+        <option value="No">I have a date</option>
+        <option value="Yes">My date is flexible</option>
+        <option value="Undecided">Still choosing a date</option>
+      </select>
+    </label>
+    <label>
+      <span>Event date <em data-date-star aria-hidden="true">*</em></span>
       <input name="eventDate" type="date" required />
+      <noscript>No date yet? Email <a href={`mailto:${site.contact.inquiryEmail}`}>{site.contact.inquiryEmail}</a> with the dates you are considering.</noscript>
+    </label>
+    <label>
+      <span>Start time <small>(estimated, optional)</small></span>
+      <input type="time" name="startTime" />
+    </label>
+    <label>
+      <span>End time <small>(estimated, optional)</small></span>
+      <input type="time" name="endTime" aria-describedby="end-hint" />
+      <small id="end-hint">An earlier end time means the next day.</small>
     </label>
     <label>
       <span>Venue or location <em aria-hidden="true">*</em></span>
@@ -59,6 +86,18 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
     <label>
       <span>Guest count <small>(optional)</small></span>
       <input name="guestCount" type="number" min="1" inputmode="numeric" />
+    </label>
+    <label>
+      <span>How did you find me? <small>(optional)</small></span>
+      <select name="sourceChannel">
+        <option value="Website">Choose a source</option>
+        <option>Google</option>
+        <option>Instagram</option>
+        <option>Facebook</option>
+        <option value="Friend">Friend or past client</option>
+        <option value="Venue">Venue or planner</option>
+        <option>Other</option>
+      </select>
     </label>
     <label class="form-message">
       <span>Tell us about the event <em aria-hidden="true">*</em></span>
@@ -101,6 +140,31 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
   const form = document.querySelector<HTMLFormElement>('[data-booking-form]');
   const submit = document.querySelector<HTMLButtonElement>('[data-booking-submit]');
   const status = document.querySelector<HTMLElement>('[data-booking-status]');
+
+  if (form) {
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
+    const phone = field('phone') as HTMLInputElement;
+    const day = field('eventDate') as HTMLInputElement;
+    const end = field('endTime') as HTMLInputElement;
+    const requiredMark = form.querySelector<HTMLElement>('[data-date-star]');
+    const star = field('phone').closest('label')?.querySelector('span small');
+    form.querySelectorAll<HTMLOptionElement>('select[name="contactPreference"] option').forEach(option => { option.disabled = false; });
+    const sync = () => {
+      day.required = field('flexibleDate').value === 'No';
+      if (requiredMark) requiredMark.hidden = !day.required;
+      phone.required = field('contactPreference').value !== 'Email';
+      if (star) star.textContent = phone.required ? '(required)' : '(optional)';
+      phone.setCustomValidity((phone.required || phone.value.trim()) && phone.value.replace(/[^0-9]/g, '').length < 7 ? 'Enter your phone number for a call or text.' : '');
+      end.setCustomValidity(end.value && end.value === field('startTime').value ? 'Choose a different end time or leave it blank.' : '');
+    };
+    if (new URLSearchParams(location.search).get('event') === 'wedding' && !field('eventType').value) {
+      field('eventType').value = 'Wedding';
+    }
+    form.addEventListener('input', sync);
+    form.addEventListener('change', sync);
+    window.addEventListener('pageshow', sync);
+    sync();
+  }
 
   const updateStatus = (message: string, isError = false) => {
     if (!status) return;

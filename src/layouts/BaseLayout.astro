@@ -22,6 +22,11 @@ const structuredData = {
   name: site.name,
   url: site.canonicalUrl,
   email: site.contact.inquiryEmail,
+  telephone: site.contact.phone,
+  logo: new URL('/images/phelix-lion-logo.png', site.canonicalUrl).href,
+  image: new URL(site.media.highlights[1].formats[0].poster, site.canonicalUrl).href,
+  sameAs: [...site.contact.socialLinks.map(profile => profile.href), site.googleBusinessUrl].filter(Boolean),
+  makesOffer: site.serviceOfferings.map(service => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: service.title } })),
   description: site.description,
   areaServed: {
     '@type': 'AdministrativeArea',
@@ -45,6 +50,9 @@ const structuredData = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={structuredData.image} />
+    <meta property="og:image:alt" content="DJ Phelix • Bring the Energy event highlight" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>

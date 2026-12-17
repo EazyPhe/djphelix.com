@@ -51,6 +51,7 @@ import { hasInquiryEmail, site } from '../data/site';
             )}
           </li>
           <li>
+            {site.googleBusinessUrl && <a href={site.googleBusinessUrl} rel="noreferrer" target="_blank">Find us on Google</a>}
             {site.contact.socialLinks.length ? (
               site.contact.socialLinks.map((link) => <a href={link.href} target="_blank" rel="noreferrer">{link.label}</a>)
             ) : (
