@@ -74,7 +74,7 @@ const primaryNavigation = [
     overview: {
       label: 'View all services',
       href: '/services/',
-      description: 'Compare every confirmed DJ Phelix event offering in one place.'
+      description: 'Find the right music and hosting for your occasion.'
     },
     groups: [
       {
@@ -154,11 +154,6 @@ const primaryNavigation = [
             label: 'Playlists',
             href: '/playlists/',
             description: 'Browse curated Spotify collections.'
-          },
-          {
-            label: 'Mixes',
-            href: '/mixes/',
-            description: 'Explore DJ Phelix mix content.'
           }
         ]
       }
@@ -170,6 +165,9 @@ const primaryNavigation = [
 
 export const site = {
   name: 'DJ Phelix',
+  // Publish only owner-approved quotes and the verified public Google listing.
+  testimonials: [] as { quote: string; attribution: string }[],
+  googleBusinessUrl: '' as string,
   canonicalUrl: 'https://djphelix.com',
   description:
     'DJ Phelix is a Cape Cod DJ for weddings, private events, nightlife, and themed events.',
@@ -203,7 +201,7 @@ export const site = {
       organization: 'DJ Phelix',
       title: 'Professional DJ, MC & Event Production Specialist',
       uid: 'djphelix-contact@djphelix.com',
-      note: `Services\nProfessional DJ and MC services\nWedding DJ\nKaraoke Hosting\nAudio & Visual (AV) Setup\nEvent Lighting\nLive Band Recording\nLive Event Audio Recording\n\nEvents Served\nWeddings, private events, and corporate events.\n\nService Area\nCape Cod, the South Shore, and anywhere between Cape Cod and Boston.\n\nContact Options\nMobile: +1 774-268-1245\nEmail: ${email.bookings}\nWebsite: https://djphelix.com\nDigital Contact Card: https://dot.cards/phe\nInstagram: https://www.instagram.com/eazy_phe/\nFacebook: https://www.facebook.com/phelix.estinvil/\nSnapchat: https://www.snapchat.com/@phelixthecat33\nPayments accepted: Venmo, Cash App, and PayPal.\n\nTexting preferred. If you do not hear back within one hour, please call.\nContact me for availability, pricing, and event bookings.`,
+      note: `Services\nProfessional DJ and MC services\nWedding DJ\nKaraoke Hosting\nAudio & Visual (AV) Setup\nEvent Lighting\nLive Band Recording\nLive Event Audio Recording\n\nEvents Served\nWeddings, private events, and corporate events.\n\nService Area\nCape Cod, the South Shore, and anywhere between Cape Cod and Boston.\n\nContact Options\nMobile: +1 774-268-1245\nEmail: ${email.bookings}\nWebsite: https://djphelix.com\nDigital Contact Card: https://dot.cards/phe\nInstagram: https://www.instagram.com/eazy_phe/\nFacebook: https://www.facebook.com/phelix.estinvil/\nSnapchat: https://www.snapchat.com/@phelixthecat33\nPayments accepted: Venmo, Cash App, and PayPal.\n\nTexting preferred. Include your event date and venue so I can check availability.\nContact me for availability, pricing, and event bookings.`,
       otherLinks: [
         {
           label: 'Digital contact card',
@@ -449,7 +447,6 @@ export const site = {
     { label: 'About', href: '/about/' },
     { label: 'Highlights', href: '/highlights/' },
     { label: 'Playlists', href: '/playlists/' },
-    { label: 'Mixes', href: '/mixes/' },
     { label: 'Resources', href: '/client-documents/' },
     { label: 'Contact', href: '/contact/' }
   ],

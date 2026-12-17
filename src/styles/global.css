@@ -1930,3 +1930,21 @@ p {
     transition-duration: 0.01ms !important;
   }
 }
+
+.booking-form label,
+.booking-form input,
+.booking-form select {
+  min-width: 0;
+  align-content: start;
+}
+.booking-form label > small { color: var(--muted); font-weight: 450; }
+.booking-form :is(input, select, textarea) { font-size: 1rem; }
+.booking-form input:is([type=date], [type=time]) { color-scheme: dark; }
+.booking-form select { background-color: var(--canvas-raised); }
+
+@media (min-width: 761px) and (max-width: 1050px) {
+  .booking-layout { grid-template-columns: minmax(0, 1fr); }
+  .booking-intro { position: static; }
+  .booking-intro .contact-emails { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+  .form-action-row { grid-template-columns: 1fr; }
+}

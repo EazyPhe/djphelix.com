@@ -54,6 +54,6 @@ const vendorInquiryBody = [
   'I will not include tax IDs, banking details, passwords, or other sensitive information in this email.'
 ].join('\r\n');
 
-export const returnFormHref = buildMailto(email.events, 'Completed planning form | DJ Phelix', returnFormBody);
+export const returnFormHref = buildMailto(email.operations, 'Completed planning form | DJ Phelix', returnFormBody);
 export const w9RequestHref = buildMailto(email.billing, 'W-9 request | DJ Phelix', w9RequestBody);
 export const vendorInquiryHref = buildMailto(email.business, 'Vendor onboarding inquiry | DJ Phelix', vendorInquiryBody);
