@@ -167,7 +167,8 @@ export const site = {
   name: 'DJ Phelix',
   // Publish only owner-approved quotes and the verified public Google listing.
   testimonials: [] as { quote: string; attribution: string }[],
-  googleBusinessUrl: '' as string,
+  googleBusinessUrl: 'https://maps.app.goo.gl/Phgtu7qLDWkC9XbQ8',
+  googleReviewUrl: 'https://g.page/r/CbZ_mcw0cAKbEBM/review',
   canonicalUrl: 'https://djphelix.com',
   description:
     'DJ Phelix is a Cape Cod DJ for weddings, private events, nightlife, and themed events.',
