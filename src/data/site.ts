@@ -1,3 +1,5 @@
+import email from './contact-emails.json';
+
 const serviceOfferings = [
   {
     id: 'weddings',
@@ -175,7 +177,8 @@ export const site = {
   serviceArea: 'Cape Cod and surrounding areas',
   primaryAction: 'Check availability',
   contact: {
-    inquiryEmail: 'estinvilp3@gmail.com',
+    email,
+    inquiryEmail: email.bookings,
     phone: '+17742681245',
     phoneDisplay: '+1 774-268-1245',
     socialLinks: [
@@ -200,7 +203,7 @@ export const site = {
       organization: 'DJ Phelix',
       title: 'Professional DJ, MC & Event Production Specialist',
       uid: 'djphelix-contact@djphelix.com',
-      note: 'Services\nProfessional DJ and MC services\nWedding DJ\nKaraoke Hosting\nAudio & Visual (AV) Setup\nEvent Lighting\nLive Band Recording\nLive Event Audio Recording\n\nEvents Served\nWeddings, private events, and corporate events.\n\nService Area\nCape Cod, the South Shore, and anywhere between Cape Cod and Boston.\n\nContact Options\nMobile: +1 774-268-1245\nEmail: estinvilp3@gmail.com\nWebsite: https://djphelix.com\nDigital Contact Card: https://dot.cards/phe\nInstagram: https://www.instagram.com/eazy_phe/\nFacebook: https://www.facebook.com/phelix.estinvil/\nSnapchat: https://www.snapchat.com/@phelixthecat33\nPayments accepted: Venmo, Cash App, and PayPal.\n\nTexting preferred. If you do not hear back within one hour, please call.\nContact me for availability, pricing, and event bookings.',
+      note: `Services\nProfessional DJ and MC services\nWedding DJ\nKaraoke Hosting\nAudio & Visual (AV) Setup\nEvent Lighting\nLive Band Recording\nLive Event Audio Recording\n\nEvents Served\nWeddings, private events, and corporate events.\n\nService Area\nCape Cod, the South Shore, and anywhere between Cape Cod and Boston.\n\nContact Options\nMobile: +1 774-268-1245\nEmail: ${email.bookings}\nWebsite: https://djphelix.com\nDigital Contact Card: https://dot.cards/phe\nInstagram: https://www.instagram.com/eazy_phe/\nFacebook: https://www.facebook.com/phelix.estinvil/\nSnapchat: https://www.snapchat.com/@phelixthecat33\nPayments accepted: Venmo, Cash App, and PayPal.\n\nTexting preferred. If you do not hear back within one hour, please call.\nContact me for availability, pricing, and event bookings.`,
       otherLinks: [
         {
           label: 'Digital contact card',
@@ -229,7 +232,7 @@ export const site = {
     }
   },
   booking: {
-    formEndpoint: 'https://formsubmit.co/estinvilp3@gmail.com',
+    formEndpoint: `https://formsubmit.co/${email.bookings}`,
     method: 'POST' as const,
     provider: 'FormSubmit',
     successUrl: 'https://djphelix.com/inquiry-received/',

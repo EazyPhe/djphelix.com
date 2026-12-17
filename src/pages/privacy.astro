@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
 
-const effectiveDate = 'September 4, 2026';
+const effectiveDate = 'December 16, 2026';
 ---
 
 <BaseLayout
@@ -15,7 +15,7 @@ const effectiveDate = 'September 4, 2026';
         <p class="section-number">Privacy notice</p>
         <h1 id="privacy-heading">How inquiry information is handled.</h1>
       </div>
-      <p>This notice describes the current website workflow while booking inquiries are temporarily routed to the current DJ Phelix inquiry inbox.</p>
+      <p>This notice explains how DJ Phelix receives booking inquiries and handles your contact details.</p>
     </div>
   </section>
 
@@ -61,9 +61,9 @@ const effectiveDate = 'September 4, 2026';
       </article>
 
       <article class="privacy-card">
-        <p class="section-number">Temporary delivery route</p>
-        <h2>FormSubmit and Gmail process the inquiry.</h2>
-        <p>The static website uses FormSubmit to transmit booking-form entries to the current DJ Phelix Gmail inbox. FormSubmit states that submission records may remain in its submission archive for 30 days. The delivered email may remain in Gmail until it is deleted or retained for a legitimate business, accounting, dispute, or legal purpose.</p>
+        <p class="section-number">Inquiry delivery</p>
+        <h2>How your inquiry reaches DJ Phelix.</h2>
+        <p>FormSubmit sends booking inquiries to {site.contact.inquiryEmail} in Google Workspace. FormSubmit states that submission records may remain in its submission archive for 30 days. The delivered email may remain in Gmail until it is deleted or retained for a legitimate business, accounting, dispute, or legal purpose.</p>
         <div class="privacy-links">
           <a href="https://formsubmit.co/documentation" target="_blank" rel="noreferrer">FormSubmit documentation</a>
           <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google privacy policy</a>
@@ -100,8 +100,8 @@ const effectiveDate = 'September 4, 2026';
       </div>
       <div>
         <p>Use “Privacy request” in the subject line and identify the email address or event information connected to the request. Do not send sensitive identity documents unless a safer method has been arranged.</p>
-        <a class="button button-primary" href={`mailto:${site.contact.inquiryEmail}?subject=${encodeURIComponent('Privacy request | DJ Phelix')}`}>
-          Email {site.contact.inquiryEmail}
+        <a class="button button-primary" href={`mailto:${site.contact.email.business}?subject=${encodeURIComponent('Privacy request | DJ Phelix')}`}>
+          {site.contact.email.business}
         </a>
       </div>
     </div>
