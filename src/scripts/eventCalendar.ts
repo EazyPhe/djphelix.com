@@ -1,4 +1,5 @@
-import { EVENT_TIME_ZONE, getEventVisibility } from '../lib/eventSchedule';
+import { getEventVisibility } from '../lib/eventSchedule';
+import { displayEventVenue, eventDetailsHref, formatEventDate, formatFeedEventTime } from '../lib/eventPresentation';
 import type { PublicListing } from '../lib/publicCalendarFeed';
 
 const period = document.querySelector<HTMLElement>('[data-event-period]')?.dataset.eventPeriod === 'past' ? 'past' : 'upcoming';
@@ -47,12 +48,6 @@ export function showFeedListings(listings: readonly PublicListing[]) {
   const template = document.querySelector<HTMLTemplateElement>('[data-public-listing-template]');
   if (!grid || !template || period !== 'upcoming') return;
 
-  const listingDate = new Intl.DateTimeFormat('en-US', {
-    weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: EVENT_TIME_ZONE
-  });
-  const listingTime = new Intl.DateTimeFormat('en-US', {
-    hour: 'numeric', minute: '2-digit', timeZone: EVENT_TIME_ZONE
-  });
   const existingKeys = new Set(events.map(({ element }) => element.dataset.eventKey));
   const existingSlugs = new Set(events.map(({ element }) => element.dataset.eventSlug));
   const now = Date.now();
@@ -65,16 +60,14 @@ export function showFeedListings(listings: readonly PublicListing[]) {
     element.dataset.eventStart = listing.date + 'T' + listing.localStart;
     const date = element.querySelector('time')!;
     date.dateTime = listing.date;
-    date.textContent = listingDate.format(listing.startsAt);
-    element.querySelector('[data-listing-time]')!.textContent = listing.displayEnd === undefined
-      ? listingTime.format(listing.startsAt)
-      : listingTime.format(listing.startsAt) + ' – ' + listingTime.format(listing.displayEnd);
-    element.querySelector('h2')!.textContent = listing.title;
-    const location = element.querySelector<HTMLElement>('.event-location')!;
-    if (listing.venue) {
-      location.textContent = listing.venue;
-      location.hidden = false;
-    }
+    date.textContent = formatEventDate(listing.date);
+    element.querySelector('[data-listing-time]')!.textContent = formatFeedEventTime(listing.startsAt, listing.displayEnd);
+    const details = element.querySelector<HTMLAnchorElement>('[data-event-detail-link]')!;
+    details.textContent = listing.title;
+    details.href = eventDetailsHref('feed', listing.id);
+    displayEventVenue(element.querySelector<HTMLElement>('[data-event-venue]')!, {
+      name: listing.venue, address: listing.venueAddress, website: listing.venueUrl
+    });
     const link = element.querySelector<HTMLAnchorElement>('.event-link')!;
     if (listing.url) {
       link.href = listing.url;

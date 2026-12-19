@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EventVenue from '../../components/EventVenue.astro';
+---
+
+<BaseLayout title="Event details | DJ Phelix" description="Dates, times and venue information for DJ Phelix public events.">
+  <section class="event-detail site-shell" data-event-detail>
+    <a href="/events/" data-event-back>← Back to upcoming events</a>
+    <h1 data-event-title>Event details</h1>
+    <p data-event-status role="status">Select an event from Upcoming Events to view its details.</p>
+    <div class="event-detail-card" data-event-content hidden>
+      <p class="event-detail-when">
+        <time data-event-date></time>
+        <span data-event-time></span>
+      </p>
+      <EventVenue />
+      <p data-event-description hidden></p>
+      <div class="event-detail-links">
+        <a data-add-to-calendar download="dj-phelix-event.ics" hidden>Add to calendar</a>
+        <a data-event-website rel="noreferrer" hidden>Event website</a>
+      </div>
+    </div>
+    <noscript><p>Enable JavaScript to load public event details.</p></noscript>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../scripts/eventDetails';
+</script>
+
+<style>
+  .event-detail { max-width: 920px; padding-block: clamp(3rem, 8vw, 7rem); }
+  .event-detail h1 { margin-block: 1.4rem 1.25rem; overflow-wrap: anywhere; }
+  .event-detail-card { border-top: 1px solid var(--line); padding-block: 1.5rem; }
+  .event-detail-when { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; font-weight: 650; }
+  .event-detail-links { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; margin-top: 1rem; }
+  .event-detail a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>

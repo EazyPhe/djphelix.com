@@ -30,6 +30,10 @@ function easternInstant(date: string, time: string): number {
   return Math.max(...candidates);
 }
 
+export function getEventStartTimestamp(event: { date: string; startTime: string }): number {
+  return easternInstant(event.date, event.startTime);
+}
+
 /** Local event times are Eastern. Earlier end times mean the following day;
  * without an end time, the listing expires at the next Eastern midnight. */
 export function getEventEndTimestamp(event: { date: string; startTime: string; endTime?: string }): number {

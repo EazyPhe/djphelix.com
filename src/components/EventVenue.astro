@@ -1,0 +1,24 @@
+---
+import { directionsHref } from '../lib/eventPresentation';
+
+interface Props {
+  name?: string;
+  address?: string;
+  location?: string;
+}
+
+const { name, address, location } = Astro.props;
+---
+
+<div class="event-venue event-location" data-event-venue hidden={!name && !address && !location}>
+  <span data-venue-name hidden={!name}>{name}</span>
+  <a data-venue-link rel="noreferrer" hidden></a>
+  <a data-venue-directions rel="noreferrer" href={address && directionsHref(address)} aria-label={address && 'Directions to ' + address} hidden={!address}>{address}</a>
+  <span data-venue-location hidden={!location || Boolean(address)}>{location}</span>
+</div>
+
+<style>
+  .event-venue { display: flex; flex-wrap: wrap; column-gap: .85rem; row-gap: .4rem; margin-block: .5rem; color: var(--paper-dim); overflow-wrap: anywhere; }
+  .event-venue[hidden] { display: none; }
+  .event-venue a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>

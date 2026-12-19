@@ -13,7 +13,7 @@ const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
           <h3 id="availability-month" data-availability-month></h3>
           <button type="button" data-availability-next aria-label="Next month">›</button>
         </div>
-        <table aria-labelledby="availability-month" aria-describedby="availability-legend">
+        <table aria-labelledby="availability-month" aria-describedby="availability-legend availability-block-note">
           <thead>
             <tr>
               {weekdays.map((day) => <th scope="col" abbr={day}>{day.slice(0, 2)}</th>)}
@@ -31,6 +31,7 @@ const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
           <span><b data-block="booked">B</b> Booked</span>
           <span><b data-block="unavailable">U</b> Unavailable</span>
         </p>
+        <p class="availability-note" id="availability-block-note">A block can cover part of a day.</p>
       </div>
       <div class="availability-inquiry">
         <div aria-live="polite" aria-atomic="true">
@@ -94,6 +95,7 @@ const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
   [data-block='unavailable'] { color: var(--brand-pink-bright); }
   .availability-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin: .5rem 0 0; font-size: .86rem; }
   .availability-legend b { margin-inline: .15rem; }
+  .availability-note { color: var(--paper-dim); font-size: .86rem; margin: .35rem 0 0; }
   @media (max-width: 720px) {
     .availability-layout { grid-template-columns: minmax(0, 1fr); }
   }
