@@ -4,10 +4,51 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { getEventEndTimestamp, getEventVisibility, sortEventsByStart } from '../../src/lib/eventSchedule.ts';
+import { eventCalendarFile } from '../../src/lib/eventCalendarFile.ts';
+import { directionsHref, eventDetailsHref } from '../../src/lib/eventPresentation.ts';
+import { parsePublicCalendarFeed } from '../../src/lib/publicCalendarFeed.ts';
 import { upcomingEvents } from '../../src/data/events.ts';
 
 const end = (date, startTime, endTime) => getEventEndTimestamp({ date, startTime, endTime });
 const at = (iso) => Date.parse(iso);
+
+test('venue fields preserve legacy text, sanitize links, and encode only the approved maps destination', () => {
+  const base = { schemaVersion: 1, timezone: 'America/New_York', generatedAt: '2026-12-19T12:00:00Z',
+    startDate: '2027-02-01', endDate: '2027-02-28', busyDates: [] };
+  const listing = { id: 'test&event', title: 'Public test', start: '2027-02-06T15:00:00-05:00' };
+  const legacy = parsePublicCalendarFeed({ ...base, publicEvents: [{ ...listing, venue: 'Legacy venue and address' }] }).listings[0];
+  assert.equal(legacy.venue, 'Legacy venue and address');
+  assert.equal(legacy.venueAddress, undefined);
+  const address = '485 Route 134, South Dennis, MA 02660';
+  const current = parsePublicCalendarFeed({ ...base, publicEvents: [{
+    ...listing, venue: 'Test venue', venueAddress: address, venueUrl: 'https://example.com/'
+  }] }).listings[0];
+  assert.equal(current.venueAddress, address);
+  assert.equal(current.venueUrl, 'https://example.com/');
+  for (const venueUrl of ['http://example.com', 'https://127.0.0.1', 'https://user@example.com', 'https://example.internal']) {
+    assert.equal(parsePublicCalendarFeed({ ...base, publicEvents: [{ ...listing, venueUrl }] }).listings[0].venueUrl, undefined);
+  }
+  const map = new URL(directionsHref(current.venueAddress));
+  assert.equal(map.origin + map.pathname, 'https://www.google.com/maps/dir/');
+  assert.deepEqual(Object.fromEntries(map.searchParams), { api: '1', destination: address });
+  assert.equal(eventDetailsHref('feed', listing.id), '/events/details/?source=feed&event=test%26event');
+});
+
+test('calendar downloads have stable IDs, correct Eastern instants, and escaped folded text', () => {
+  const input = { id: 'opaque-id', source: 'feed', title: 'É'.repeat(38) + '\nPublic; event, test',
+    location: 'Fashion Nails Day Spa, 485 Route 134', href: 'https://djphelix.com/events/details/?source=feed&event=opaque-id',
+    startsAt: at('2027-02-06T15:00:00-05:00'), endsAt: at('2027-02-06T19:00:00-05:00') };
+  const output = eventCalendarFile(input);
+  const lines = output.replace(/\r\n /g, '').split('\r\n');
+  assert.ok(lines.includes('UID:feed%3Aopaque-id@djphelix.com'));
+  assert.ok(lines.includes('DTSTART:20270206T200000Z'));
+  assert.ok(lines.includes('DTEND:20270207T000000Z'));
+  assert.ok(lines.includes('LOCATION:Fashion Nails Day Spa\\, 485 Route 134'));
+  assert.ok(lines.includes('SUMMARY:' + 'É'.repeat(38) + '\\nPublic\\; event\\, test'));
+  assert.ok(output.split('\r\n').every(line => Buffer.byteLength(line) <= 75));
+  assert.doesNotMatch(output, /ATTENDEE|ORGANIZER|METHOD/);
+  assert.doesNotMatch(eventCalendarFile({ ...input, endsAt: input.startsAt + 500 }), /DTEND/);
+});
 
 test('Eastern summer and winter end times use their correct UTC offsets', () => {
   assert.equal(end('2026-10-10', '18:00', '21:00'), at('2026-10-11T01:00:00Z'));
@@ -105,7 +146,11 @@ function calendarHarness(records, initialNow = 200, period = 'upcoming') {
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
   vm.runInNewContext(outputText, {
     document, window, exports: {}, Date: class extends Date { static now() { return now; } },
-    require: (path) => { assert.equal(path, '../lib/eventSchedule'); return { getEventVisibility }; }
+    require: (path) => {
+      if (path === '../lib/eventPresentation') return {};
+      assert.equal(path, '../lib/eventSchedule');
+      return { getEventVisibility };
+    }
   });
   return {
     cards, buttons, nodes, timers, document,

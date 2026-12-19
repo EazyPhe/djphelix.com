@@ -1,14 +1,13 @@
 import { createReadStream } from 'node:fs';
 import { mkdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { isIP } from 'node:net';
 import { dirname } from 'node:path';
-import { FEED_PATH, httpsLink, isFreshFeed, parsePublicCalendarFeed } from '../src/lib/publicCalendarFeed.ts';
+import { FEED_PATH, httpsLink, isFreshFeed, parsePublicCalendarFeed, publicHttpsLink, publicVenueAddress } from '../src/lib/publicCalendarFeed.ts';
 
 const maxBytes = 512 * 1024;
 const destination = 'dist' + FEED_PATH;
 const feedFields = ['schemaVersion', 'timezone', 'generatedAt', 'startDate', 'endDate', 'availabilitySource', 'publicEvents', 'busyDates'];
-const eventFields = ['id', 'title', 'start', 'end', 'venue', 'url'];
+const eventFields = ['id', 'title', 'start', 'end', 'venue', 'venueAddress', 'venueUrl', 'url'];
 const busyFields = ['date', 'status'];
 
 class FeedError extends Error {}
@@ -23,21 +22,15 @@ function boundedText(value, maxLength) {
     && !/[\p{Cc}\p{Bidi_Control}]/u.test(value);
 }
 
-function publicEventLink(value) {
-  if (!boundedText(value, 2048)) return false;
-  const link = httpsLink(value);
-  if (!link) return false;
-  const host = new URL(link).hostname.toLowerCase().replace(/\.$/, '');
-  return host.includes('.') && !isIP(host) && !/\.(?:localhost|local|lan|internal|home\.arpa)$/.test(host);
-}
-
 function checkSnapshot(value) {
   if (!hasOnlyFields(value, feedFields) || !Array.isArray(value.publicEvents) || !Array.isArray(value.busyDates)
     || value.busyDates.some((entry) => !hasOnlyFields(entry, busyFields))
     || value.publicEvents.some((entry) => !hasOnlyFields(entry, eventFields)
       || !boundedText(entry.id, 128) || !boundedText(entry.title, 200)
       || (entry.venue !== undefined && !boundedText(entry.venue, 200))
-      || (entry.url !== undefined && !publicEventLink(entry.url)))) {
+      || (entry.venueAddress !== undefined && !publicVenueAddress(entry.venueAddress))
+      || (entry.venueUrl !== undefined && !publicHttpsLink(entry.venueUrl))
+      || (entry.url !== undefined && !publicHttpsLink(entry.url)))) {
     throw new FeedError('Calendar snapshot has an unapproved field or invalid public listing.');
   }
 

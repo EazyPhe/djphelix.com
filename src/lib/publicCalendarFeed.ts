@@ -15,6 +15,8 @@ export interface PublicListing {
   endsAt: number;
   displayEnd?: number;
   venue?: string;
+  venueAddress?: string;
+  venueUrl?: string;
   url?: string;
 }
 
@@ -70,6 +72,20 @@ export function httpsLink(value: unknown) {
   return undefined;
 }
 
+export function publicHttpsLink(value: unknown) {
+  if (typeof value !== 'string' || value.length > 2048 || /[\p{Cc}\p{Bidi_Control}]/u.test(value)) return;
+  const link = httpsLink(value);
+  if (!link) return;
+  const host = new URL(link).hostname.toLowerCase().replace(/\.$/, '');
+  if (host.includes('.') && !/^\d+(?:\.\d+)+$/.test(host)
+    && !/\.(?:localhost|local|lan|internal|home\.arpa)$/.test(host)) return link;
+}
+
+export function publicVenueAddress(value: unknown) {
+  if (typeof value === 'string' && value.trim() && value.length <= 200
+    && !/[\p{Cc}\p{Bidi_Control}]/u.test(value)) return value.trim();
+}
+
 export function listingKey(title: string, date: string, localStart: string) {
   return [date, localStart, title.trim().toLowerCase().replace(/\s+/g, ' ')].join('|');
 }
@@ -116,6 +132,8 @@ export function parsePublicCalendarFeed(value: unknown): PublicCalendarFeed | un
       id, key, title, date, localStart, startsAt, displayEnd,
       endsAt: displayEnd ?? getEventEndTimestamp({ date, startTime: localStart }),
       venue: entry.venue?.trim(),
+      venueAddress: publicVenueAddress(entry.venueAddress),
+      venueUrl: publicHttpsLink(entry.venueUrl),
       url: httpsLink(entry.url)
     });
   }
