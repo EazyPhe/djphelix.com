@@ -1,0 +1,100 @@
+---
+const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+---
+
+<section class="availability" id="booking-availability" aria-labelledby="availability-heading" data-booking-availability>
+  <div class="site-shell">
+    <h2 id="availability-heading">Booking availability</h2>
+    <p class="availability-status" data-availability-status role="status" hidden></p>
+    <div class="availability-layout" data-availability-controls hidden>
+      <div class="availability-calendar">
+        <div class="availability-month">
+          <button type="button" data-availability-prev aria-label="Previous month">‹</button>
+          <h3 id="availability-month" data-availability-month></h3>
+          <button type="button" data-availability-next aria-label="Next month">›</button>
+        </div>
+        <table aria-labelledby="availability-month" aria-describedby="availability-legend">
+          <thead>
+            <tr>
+              {weekdays.map((day) => <th scope="col" abbr={day}>{day.slice(0, 2)}</th>)}
+            </tr>
+          </thead>
+          <tbody data-availability-days></tbody>
+        </table>
+        <template data-availability-day-template>
+          <button class="availability-day" type="button">
+            <span data-day-number></span>
+            <span class="availability-mark" aria-hidden="true" data-day-mark></span>
+          </button>
+        </template>
+        <p class="availability-legend" id="availability-legend">
+          <span><b data-block="booked">B</b> Booked</span>
+          <span><b data-block="unavailable">U</b> Unavailable</span>
+        </p>
+      </div>
+      <div class="availability-inquiry">
+        <div aria-live="polite" aria-atomic="true">
+          <h3 data-availability-date></h3>
+          <p data-availability-detail></p>
+        </div>
+        <a href="/contact/">Ask about booking</a>
+      </div>
+    </div>
+    <noscript><p>Enable JavaScript to view the booking calendar, or <a href="/contact/">ask about your date</a>.</p></noscript>
+  </div>
+</section>
+
+<script>
+  import '../scripts/bookingAvailability';
+</script>
+
+<style>
+  .availability {
+    border-top: 1px solid var(--line);
+    padding: clamp(2.75rem, 6vw, 5rem) 0;
+    scroll-margin-top: 6rem;
+  }
+
+  .availability-status { color: var(--paper-dim); min-height: 1.7em; }
+  .availability-layout { display: grid; grid-template-columns: minmax(0, 37rem) minmax(0, 1fr); gap: 1rem; }
+  .availability-layout[hidden] { display: none; }
+  .availability-calendar, .availability-inquiry {
+    border: 1px solid var(--line);
+    background: var(--canvas-raised);
+    padding: clamp(.45rem, 2vw, 1.35rem);
+  }
+  .availability-inquiry { padding: clamp(1rem, 3vw, 1.75rem); align-self: start; }
+  .availability-inquiry p { color: var(--paper-dim); }
+  .availability-month { display: flex; align-items: center; justify-content: space-between; gap: .25rem; }
+  .availability-month h3 { font-size: clamp(1rem, 3vw, 1.35rem); text-align: center; margin: 0; }
+  .availability-calendar button {
+    font: inherit;
+    color: inherit;
+    background: var(--canvas-soft);
+    border: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .availability-month button { min-width: 44px; min-height: 44px; font-size: 1.55rem; }
+  .availability-calendar button:hover { border-color: var(--paper-dim); }
+  .availability-calendar button:focus-visible, .availability-inquiry a:focus-visible {
+    outline: 2px solid var(--brand-yellow);
+    outline-offset: 1px;
+  }
+  .availability-calendar table { table-layout: fixed; width: 100%; border-spacing: 2px; margin: .5rem 0; }
+  .availability-calendar th { color: var(--paper-dim); font-size: .8rem; font-weight: 600; padding-block: .35rem; }
+  .availability-calendar :global(td) { height: 44px; padding: 0; }
+  .availability-calendar .availability-day {
+    width: 100%; min-height: 44px; display: grid; justify-items: center; align-content: center;
+    border-radius: .25rem; font-size: .9rem; line-height: 1.05;
+  }
+  .availability-calendar .availability-day[aria-pressed='true'] { border-color: var(--brand-pink-bright); box-shadow: inset 0 0 0 1px var(--brand-pink-bright); }
+  .availability-day[aria-current='date'] [data-day-number] { text-decoration: underline; text-underline-offset: 2px; }
+  .availability-mark { font-size: .72rem; font-weight: 800; margin-top: .15rem; height: .8rem; }
+  [data-block='booked'] { color: var(--brand-yellow); }
+  [data-block='unavailable'] { color: var(--brand-pink-bright); }
+  .availability-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin: .5rem 0 0; font-size: .86rem; }
+  .availability-legend b { margin-inline: .15rem; }
+  @media (max-width: 720px) {
+    .availability-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
