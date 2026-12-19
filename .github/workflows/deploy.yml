@@ -46,6 +46,10 @@ jobs:
         run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Build site and client PDFs
+        env:
+          PUBLIC_EVENT_RESPONSES_ORIGIN: ${{ vars.PUBLIC_EVENT_RESPONSES_ORIGIN }}
+          PUBLIC_EVENT_RESPONSES_APPS_SCRIPT_URL: ${{ vars.PUBLIC_EVENT_RESPONSES_APPS_SCRIPT_URL }}
+          PUBLIC_EVENT_RESPONSES_EVENT_IDS: ${{ vars.PUBLIC_EVENT_RESPONSES_EVENT_IDS }}
         run: npm run build
 
       - name: Check public calendar source configuration
