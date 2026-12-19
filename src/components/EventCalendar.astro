@@ -82,7 +82,7 @@ const formatTime = (time: string) => {
 
       <div class="event-grid" data-event-grid hidden>
         {sortedEvents.map((event) => (
-          <article class="event-card" data-event-card data-event-slug={event.slug} data-event-key={listingKey(event.title, event.date, event.startTime)} data-event-start={event.date + 'T' + event.startTime} data-tags={event.tags.join('|')} data-ends-at={event.endsAt} hidden>
+          <article id={event.slug} class="event-card" data-event-card data-event-slug={event.slug} data-event-key={listingKey(event.title, event.date, event.startTime)} data-event-start={event.date + 'T' + event.startTime} data-tags={event.tags.join('|')} data-ends-at={event.endsAt} hidden>
             <div class="event-date-block">
               <time datetime={event.date}>{formatDate(event.date)}</time>
             </div>
@@ -164,6 +164,7 @@ const formatTime = (time: string) => {
   .filter-status { margin: 1.5rem 0 0; opacity: .7; }
   .event-grid { display: grid; gap: 1rem; margin-top: 2rem; }
   .event-card { display: grid; grid-template-columns: minmax(120px, .28fr) 1fr; border: 1px solid rgba(255,255,255,.2); }
+  .event-card[id] { scroll-margin-top: 6rem; }
   .event-card[hidden], .event-grid[hidden], .filter-panel[hidden], .events-empty[hidden] { display: none; }
   .event-timezone { font-size: .9rem; opacity: .7; }
   .event-date-block { padding: 1.5rem; border-right: 1px solid rgba(255,255,255,.2); font-size: 1.05rem; font-weight: 600; }

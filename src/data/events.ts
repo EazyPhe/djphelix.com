@@ -82,5 +82,15 @@ export const upcomingEvents: UpcomingEvent[] = [
     description: 'Join DJ Phelix for music, dancing, and a beach bonfire at the Yarmouth Seaside Festival. Bring your blankets and beach chairs for a free, family-friendly evening by the water.',
     infoUrl: 'https://yarmouthseasidefestival.com/bonfire-2/',
     tags: ['Family Friendly', 'Community', 'Evening', 'All Ages', 'Outdoor', 'Free']
+  },
+  {
+    slug: 'vietnamese-new-year-celebration-2027-02-06',
+    title: 'Vietnamese New Year Celebration',
+    date: '2027-02-06',
+    startTime: '15:00',
+    endTime: '19:00',
+    venue: 'Fashion Nails Day Spa',
+    location: '485 Route 134, South Dennis, MA 02660',
+    tags: []
   }
 ];
