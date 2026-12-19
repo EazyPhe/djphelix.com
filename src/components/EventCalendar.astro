@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BookingAvailability from './BookingAvailability.astro';
 import EventVenue from './EventVenue.astro';
+import EventThumbnail from './EventThumbnail.astro';
 import { eventFilterGroups, upcomingEvents } from '../data/events';
 import { eventDetailsHref, formatEventDate, formatSiteEventTime, siteEventAddress } from '../lib/eventPresentation';
 import { getEventEndTimestamp, sortEventsByStart, type EventPeriod } from '../lib/eventSchedule';
@@ -100,6 +101,7 @@ const sortedEvents = sortEventsByStart(upcomingEvents, period)
             <div class="event-card-body">
               <div class="event-card-topline"><p data-listing-time></p></div>
               <h2><a data-event-detail-link></a></h2>
+              <EventThumbnail />
               <EventVenue />
               <a class="event-link" rel="noreferrer" hidden>Event website <span aria-hidden="true">→</span></a>
             </div>

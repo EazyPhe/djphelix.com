@@ -5,6 +5,10 @@ export const FEED_MAX_AGE = 48 * 60 * 60 * 1000;
 const CLOCK_TOLERANCE = 5 * 60 * 1000;
 
 export type BusyStatus = 'booked' | 'unavailable';
+export interface PublicThumbnail {
+  path: string;
+  alt?: string;
+}
 export interface PublicListing {
   id: string;
   key: string;
@@ -17,6 +21,7 @@ export interface PublicListing {
   venue?: string;
   venueAddress?: string;
   venueUrl?: string;
+  thumbnail?: PublicThumbnail;
   url?: string;
 }
 
@@ -86,6 +91,14 @@ export function publicVenueAddress(value: unknown) {
     && !/[\p{Cc}\p{Bidi_Control}]/u.test(value)) return value.trim();
 }
 
+export function publicEventThumbnail(value: unknown): PublicThumbnail | undefined {
+  if (!isRecord(value) || Object.keys(value).some((field) => field !== 'path' && field !== 'alt')) return;
+  const { path, alt } = value;
+  if (typeof path !== 'string' || /^\/data\/event-images\/[a-f0-9]{64}\.webp$/u.exec(path)?.[0] !== path
+    || (alt !== undefined && (typeof alt !== 'string' || alt.length > 200 || /[\p{Cc}\p{Bidi_Control}]/u.test(alt)))) return;
+  return { path, alt: alt?.trim() };
+}
+
 export function listingKey(title: string, date: string, localStart: string) {
   return [date, localStart, title.trim().toLowerCase().replace(/\s+/g, ' ')].join('|');
 }
@@ -134,6 +147,7 @@ export function parsePublicCalendarFeed(value: unknown): PublicCalendarFeed | un
       venue: entry.venue?.trim(),
       venueAddress: publicVenueAddress(entry.venueAddress),
       venueUrl: publicHttpsLink(entry.venueUrl),
+      thumbnail: publicEventThumbnail(entry.thumbnail),
       url: httpsLink(entry.url)
     });
   }
