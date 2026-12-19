@@ -1,4 +1,5 @@
 import { EVENT_TIME_ZONE } from './eventSchedule.ts';
+import type { PublicThumbnail } from './publicCalendarFeed.ts';
 
 const calendarDate = new Intl.DateTimeFormat('en-US', {
   weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
@@ -27,6 +28,14 @@ export function eventDetailsHref(source: 'feed' | 'site', event: string) {
 
 export function directionsHref(address: string) {
   return 'https://www.google.com/maps/dir/?' + new URLSearchParams({ api: '1', destination: address });
+}
+
+export function displayEventThumbnail(image: HTMLImageElement, thumbnail?: PublicThumbnail) {
+  if (!thumbnail) return;
+  image.alt = thumbnail.alt ?? '';
+  image.addEventListener('error', () => { image.hidden = true; }, { once: true });
+  image.src = thumbnail.path;
+  image.hidden = false;
 }
 
 // The static catalogue has both street addresses and city-only locations.

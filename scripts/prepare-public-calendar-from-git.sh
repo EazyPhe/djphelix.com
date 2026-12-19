@@ -24,4 +24,5 @@ if [[ "$entry" != "100644 blob "* ]]; then
   echo 'The feed branch must have a regular public-calendar.json file at its root.' >&2
   exit 1
 fi
-git -C "$checkout/source" cat-file blob HEAD:public-calendar.json | node scripts/prepare-public-calendar.mjs --stdin
+git -C "$checkout/source" cat-file blob HEAD:public-calendar.json | \
+  node scripts/prepare-public-calendar.mjs --stdin --git-assets "$checkout/source"

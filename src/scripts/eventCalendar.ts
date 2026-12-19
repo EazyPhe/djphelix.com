@@ -1,5 +1,5 @@
 import { getEventVisibility } from '../lib/eventSchedule';
-import { displayEventVenue, eventDetailsHref, formatEventDate, formatFeedEventTime } from '../lib/eventPresentation';
+import { displayEventThumbnail, displayEventVenue, eventDetailsHref, formatEventDate, formatFeedEventTime } from '../lib/eventPresentation';
 import type { PublicListing } from '../lib/publicCalendarFeed';
 
 const period = document.querySelector<HTMLElement>('[data-event-period]')?.dataset.eventPeriod === 'past' ? 'past' : 'upcoming';
@@ -65,6 +65,7 @@ export function showFeedListings(listings: readonly PublicListing[]) {
     const details = element.querySelector<HTMLAnchorElement>('[data-event-detail-link]')!;
     details.textContent = listing.title;
     details.href = eventDetailsHref('feed', listing.id);
+    displayEventThumbnail(element.querySelector<HTMLImageElement>('[data-event-thumbnail]')!, listing.thumbnail);
     displayEventVenue(element.querySelector<HTMLElement>('[data-event-venue]')!, {
       name: listing.venue, address: listing.venueAddress, website: listing.venueUrl
     });

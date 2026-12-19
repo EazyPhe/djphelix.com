@@ -2,7 +2,7 @@ import { upcomingEvents } from '../data/events';
 import { getEventEndTimestamp, getEventStartTimestamp } from '../lib/eventSchedule';
 import { eventCalendarFile } from '../lib/eventCalendarFile';
 import {
-  displayEventVenue, eventDetailsHref, formatEventDate, formatFeedEventTime, formatSiteEventTime, siteEventAddress
+  displayEventThumbnail, displayEventVenue, eventDetailsHref, formatEventDate, formatFeedEventTime, formatSiteEventTime, siteEventAddress
 } from '../lib/eventPresentation';
 import { isFreshFeed, loadPublicCalendarFeed, publicHttpsLink } from '../lib/publicCalendarFeed';
 
@@ -53,6 +53,7 @@ async function showEventDetails(root: HTMLElement) {
   displayEventVenue(venue, {
     name: event.venue, address, website: feedEvent?.venueUrl, location: siteEvent?.location
   });
+  displayEventThumbnail(root.querySelector<HTMLImageElement>('[data-event-thumbnail]')!, feedEvent?.thumbnail);
   if (siteEvent?.description) {
     description.textContent = siteEvent.description;
     description.hidden = false;

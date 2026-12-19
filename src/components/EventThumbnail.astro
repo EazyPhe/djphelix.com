@@ -1,0 +1,30 @@
+---
+const { detail = false } = Astro.props;
+---
+
+<img
+  class:list={['event-thumbnail', { 'event-thumbnail-detail': detail }]}
+  data-event-thumbnail
+  alt=""
+  width="320"
+  height="180"
+  loading="lazy"
+  decoding="async"
+  hidden
+/>
+
+<style>
+  .event-thumbnail {
+    display: block;
+    width: min(100%, 16rem);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: var(--canvas-raised);
+    border: 1px solid var(--line);
+    border-radius: .3rem;
+    margin-block: .85rem;
+  }
+  .event-thumbnail-detail { width: min(100%, 34rem); margin-block: 1.25rem; }
+  .event-thumbnail[hidden] { display: none; }
+</style>
