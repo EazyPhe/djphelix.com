@@ -48,12 +48,28 @@ jobs:
       - name: Build site and client PDFs
         run: npm run build
 
-      - name: Prepare public DJ calendar
+      - name: Check public calendar source configuration
         if: vars.DJ_PUBLIC_CALENDAR_REFRESH_ENABLED == 'true'
+        env:
+          CALENDAR_SOURCE: ${{ vars.DJ_PUBLIC_CALENDAR_FEED_TRANSPORT }}
+        run: |
+          case "$CALENDAR_SOURCE" in
+            github-ssh|https-object) ;;
+            *) echo 'Set DJ_PUBLIC_CALENDAR_FEED_TRANSPORT to github-ssh or https-object.' >&2; exit 1 ;;
+          esac
+
+      - name: Prepare public DJ calendar from HTTPS object
+        if: vars.DJ_PUBLIC_CALENDAR_REFRESH_ENABLED == 'true' && vars.DJ_PUBLIC_CALENDAR_FEED_TRANSPORT == 'https-object'
         env:
           DJ_PUBLIC_CALENDAR_FEED_URL: ${{ secrets.DJ_PUBLIC_CALENDAR_FEED_URL }}
           DJ_PUBLIC_CALENDAR_FEED_TOKEN: ${{ secrets.DJ_PUBLIC_CALENDAR_FEED_TOKEN }}
         run: node scripts/prepare-public-calendar.mjs
+
+      - name: Prepare public DJ calendar from private GitHub repository
+        if: vars.DJ_PUBLIC_CALENDAR_REFRESH_ENABLED == 'true' && vars.DJ_PUBLIC_CALENDAR_FEED_TRANSPORT == 'github-ssh'
+        env:
+          DJ_PUBLIC_CALENDAR_FEED_READ_KEY: ${{ secrets.DJ_PUBLIC_CALENDAR_FEED_READ_KEY }}
+        run: bash scripts/prepare-public-calendar-from-git.sh
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -22,6 +22,7 @@ interface PublicCalendarFeed {
   generatedAt: number;
   startDate: string;
   endDate: string;
+  availabilitySource?: 'crm-only' | 'workspace-and-crm';
   listings: PublicListing[];
   busyDates: Map<string, BusyStatus>;
 }
@@ -75,10 +76,12 @@ export function listingKey(title: string, date: string, localStart: string) {
 
 export function parsePublicCalendarFeed(value: unknown): PublicCalendarFeed | undefined {
   if (!isRecord(value) || value.schemaVersion !== 1 || value.timezone !== EVENT_TIME_ZONE) return;
-  const { startDate, endDate, publicEvents, busyDates } = value;
+  const { startDate, endDate, publicEvents, busyDates, availabilitySource } = value;
   const generatedAt = parseInstant(value.generatedAt, true);
   if (!Number.isFinite(generatedAt) || !isDate(startDate) || !isDate(endDate) || startDate > endDate
-    || !Array.isArray(publicEvents) || !Array.isArray(busyDates)) return;
+    || !Array.isArray(publicEvents) || !Array.isArray(busyDates)
+    || (availabilitySource !== undefined && availabilitySource !== 'crm-only'
+      && availabilitySource !== 'workspace-and-crm')) return;
 
   const statuses = new Map<string, BusyStatus>();
   for (const entry of busyDates) {
@@ -117,7 +120,7 @@ export function parsePublicCalendarFeed(value: unknown): PublicCalendarFeed | un
     });
   }
 
-  return { generatedAt, startDate, endDate, listings, busyDates: statuses };
+  return { generatedAt, startDate, endDate, availabilitySource, listings, busyDates: statuses };
 }
 
 export function isFreshFeed(feed: PublicCalendarFeed, now: number) {

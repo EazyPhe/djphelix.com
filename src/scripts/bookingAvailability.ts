@@ -34,6 +34,9 @@ async function startAvailability(root: HTMLElement) {
     const today = easternDate(now);
     const live = feed && isFreshFeed(feed, now) ? feed : undefined;
     const coverage = live && (today > live.startDate ? today : live.startDate);
+    const sourceNotice = live?.availabilitySource === 'crm-only'
+      ? ' Only known DJ booking blocks from our booking records are shown. Ask about your date to confirm availability.'
+      : '';
     const availabilityMessage = loading
       ? 'Checking booking availability…'
       : !feed
@@ -42,7 +45,7 @@ async function startAvailability(root: HTMLElement) {
           ? 'Online availability is out of date. Ask about your date.'
           : today > live.endDate
             ? 'Online availability does not cover upcoming dates. Ask about your date.'
-            : 'Coverage (Eastern Time): ' + shortDate.format(dateObject(coverage!)) + ' through ' + shortDate.format(dateObject(live.endDate)) + '.';
+            : 'Coverage (Eastern Time): ' + shortDate.format(dateObject(coverage!)) + ' through ' + shortDate.format(dateObject(live.endDate)) + '.' + sourceNotice;
     if (status.textContent !== availabilityMessage) status.textContent = availabilityMessage;
 
     const blockFor = (date: string) => date >= today ? live?.busyDates.get(date) : undefined;

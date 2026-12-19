@@ -7,7 +7,7 @@ import { FEED_PATH, httpsLink, isFreshFeed, parsePublicCalendarFeed } from '../s
 
 const maxBytes = 512 * 1024;
 const destination = 'dist' + FEED_PATH;
-const feedFields = ['schemaVersion', 'timezone', 'generatedAt', 'startDate', 'endDate', 'publicEvents', 'busyDates'];
+const feedFields = ['schemaVersion', 'timezone', 'generatedAt', 'startDate', 'endDate', 'availabilitySource', 'publicEvents', 'busyDates'];
 const eventFields = ['id', 'title', 'start', 'end', 'venue', 'url'];
 const busyFields = ['date', 'status'];
 
@@ -114,11 +114,14 @@ async function installSnapshot(value) {
 
 async function main(args) {
   const [flag, fixture] = args;
-  if (args.length && (args.length !== 2 || flag !== '--fixture' || !fixture)) {
-    throw new FeedError('Usage: node scripts/prepare-public-calendar.mjs [--fixture local.json]');
+  const fromGit = args.length === 1 && flag === '--stdin';
+  const localFixture = args.length === 2 && flag === '--fixture' && fixture;
+  if (args.length && !fromGit && !localFixture) {
+    throw new FeedError('Usage: node scripts/prepare-public-calendar.mjs [--stdin | --fixture local.json]');
   }
 
-  const value = await readSnapshot(fixture ? createReadStream(fixture) : await fetchSnapshot());
+  const stream = fromGit ? process.stdin : localFixture ? createReadStream(fixture) : await fetchSnapshot();
+  const value = await readSnapshot(stream);
   checkSnapshot(value);
   await installSnapshot(value);
   console.log('Validated public calendar installed at ' + destination + '.');
