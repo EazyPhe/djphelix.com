@@ -5,6 +5,7 @@ import {
   displayEventThumbnail, displayEventVenue, eventDetailsHref, formatEventDate, formatFeedEventTime, formatSiteEventTime, siteEventAddress
 } from '../lib/eventPresentation';
 import { isFreshFeed, loadPublicCalendarFeed, publicHttpsLink } from '../lib/publicCalendarFeed';
+import { showEventResponses } from './eventResponses';
 
 const root = document.querySelector<HTMLElement>('[data-event-detail]');
 if (root) void showEventDetails(root);
@@ -84,4 +85,5 @@ async function showEventDetails(root: HTMLElement) {
     addToCalendar.hidden = false;
   }
   content.hidden = false;
+  if (feedEvent) void showEventResponses(root.querySelector<HTMLElement>('[data-event-responses]')!, feedEvent.id);
 }

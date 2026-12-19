@@ -1,0 +1,30 @@
+<section class="event-responses" data-event-responses aria-labelledby="event-response-heading" hidden>
+  <h2 id="event-response-heading">Respond to this event</h2>
+  <p>You can change or remove your response in this browser.</p>
+  <div class="event-response-buttons" role="group" aria-label="Event response">
+    <button type="button" data-response-choice="interested" aria-pressed="false">I’m interested</button>
+    <button type="button" data-response-choice="going" aria-pressed="false">I’m going</button>
+    <button type="button" data-response-remove hidden>Remove my response</button>
+    <button type="button" data-response-retry hidden>Retry</button>
+  </div>
+  <p class="event-response-status" data-response-status role="status"></p>
+</section>
+
+<style>
+  .event-responses { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .event-responses h2 { font-size: clamp(1.3rem, 3vw, 1.75rem); margin-bottom: .5rem; }
+  .event-response-buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .event-response-buttons button {
+    font: inherit;
+    color: inherit;
+    min-height: 44px;
+    padding: .55rem .9rem;
+    background: var(--canvas-raised);
+    border: 1px solid var(--line);
+    border-radius: .3rem;
+  }
+  .event-response-buttons button[aria-pressed='true'] { border-color: var(--brand-pink-bright); }
+  .event-response-buttons button[aria-disabled='true'] { opacity: .65; }
+  .event-response-buttons button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .event-response-status { margin-top: .75rem; min-height: 1.5em; color: var(--paper-dim); }
+</style>

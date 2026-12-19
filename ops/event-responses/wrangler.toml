@@ -1,0 +1,28 @@
+name = "djphelix-event-responses"
+main = "worker.mjs"
+compatibility_date = "2025-11-01"
+workers_dev = false
+preview_urls = false
+
+[vars]
+EVENT_RESPONSES_ENABLED = "false"
+EVENT_RESPONSES_ORIGIN = ""
+EVENT_RESPONSES_EVENT_IDS = "[]"
+
+[observability]
+enabled = false
+
+[[ratelimits]]
+name = "RESPONSE_RATE_LIMIT"
+namespace_id = "19122601"
+
+[ratelimits.simple]
+limit = 30
+period = 60
+
+# Add a dedicated D1 binding to the approved deployment configuration:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = ""
+# database_id = ""
+# migrations_dir = "migrations"
