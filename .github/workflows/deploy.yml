@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
 
 permissions:
   contents: read
@@ -11,11 +13,14 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'schedule' && vars.DJ_PUBLIC_CALENDAR_REFRESH_ENABLED != 'true' && 'pages-calendar-disabled' || 'pages' }}
   cancel-in-progress: false
 
 jobs:
   build:
+    if: >-
+      (github.event_name != 'schedule' || vars.DJ_PUBLIC_CALENDAR_REFRESH_ENABLED == 'true') &&
+      (vars.DJ_PUBLIC_CALENDAR_REFRESH_ENABLED != 'true' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -42,6 +47,13 @@ jobs:
 
       - name: Build site and client PDFs
         run: npm run build
+
+      - name: Prepare public DJ calendar
+        if: vars.DJ_PUBLIC_CALENDAR_REFRESH_ENABLED == 'true'
+        env:
+          DJ_PUBLIC_CALENDAR_FEED_URL: ${{ secrets.DJ_PUBLIC_CALENDAR_FEED_URL }}
+          DJ_PUBLIC_CALENDAR_FEED_TOKEN: ${{ secrets.DJ_PUBLIC_CALENDAR_FEED_TOKEN }}
+        run: node scripts/prepare-public-calendar.mjs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

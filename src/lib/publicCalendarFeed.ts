@@ -1,4 +1,4 @@
-import { EVENT_TIME_ZONE, getEventEndTimestamp } from './eventSchedule';
+import { EVENT_TIME_ZONE, getEventEndTimestamp } from './eventSchedule.ts';
 
 export const FEED_PATH = '/data/dj-public-calendar.json';
 export const FEED_MAX_AGE = 48 * 60 * 60 * 1000;
@@ -58,7 +58,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function httpsLink(value: unknown) {
+export function httpsLink(value: unknown) {
   if (typeof value !== 'string' || !/^https:\/\//i.test(value)) return undefined;
   try {
     const url = new URL(value);
