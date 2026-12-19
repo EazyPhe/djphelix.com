@@ -47,6 +47,7 @@ test('calendar downloads have stable IDs, correct Eastern instants, and escaped 
   assert.ok(lines.includes('SUMMARY:' + 'É'.repeat(38) + '\\nPublic\\; event\\, test'));
   assert.ok(output.split('\r\n').every(line => Buffer.byteLength(line) <= 75));
   assert.doesNotMatch(output, /ATTENDEE|ORGANIZER|METHOD/);
+  assert.doesNotMatch(eventCalendarFile({ ...input, endsAt: input.startsAt + 500 }), /DTEND/);
 });
 
 test('Eastern summer and winter end times use their correct UTC offsets', () => {

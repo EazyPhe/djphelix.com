@@ -32,6 +32,8 @@ export function eventCalendarFile(event: {
   location?: string;
   href: string;
 }) {
+  const startsAt = calendarTimestamp(event.startsAt);
+  const endsAt = event.endsAt === undefined ? undefined : calendarTimestamp(event.endsAt);
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -40,8 +42,8 @@ export function eventCalendarFile(event: {
     'BEGIN:VEVENT',
     'UID:' + encodeURIComponent(event.source + ':' + event.id) + '@djphelix.com',
     'DTSTAMP:' + calendarTimestamp(Date.now()),
-    'DTSTART:' + calendarTimestamp(event.startsAt),
-    ...(event.endsAt === undefined ? [] : ['DTEND:' + calendarTimestamp(event.endsAt)]),
+    'DTSTART:' + startsAt,
+    ...(endsAt && endsAt > startsAt ? ['DTEND:' + endsAt] : []),
     'SUMMARY:' + calendarText(event.title),
     ...(event.location ? ['LOCATION:' + calendarText(event.location)] : []),
     'URL:' + event.href,
