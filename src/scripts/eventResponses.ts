@@ -1,4 +1,5 @@
 type ResponseChoice = 'interested' | 'going' | null;
+type ResponseEndpoint = { url: URL; transport: 'worker' | 'apps-script' };
 
 function browserToken(event: string): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -32,14 +33,21 @@ function browserToken(event: string): Promise<string> {
   });
 }
 
-function eventEndpoint(event: string) {
+function eventEndpoint(event: string): ResponseEndpoint | undefined {
   try {
     const origin = import.meta.env.PUBLIC_EVENT_RESPONSES_ORIGIN;
+    const script = import.meta.env.PUBLIC_EVENT_RESPONSES_APPS_SCRIPT_URL;
     const events: unknown = JSON.parse(import.meta.env.PUBLIC_EVENT_RESPONSES_EVENT_IDS || '[]');
-    if (!origin || !Array.isArray(events) || !events.includes(event)) return;
+    if (!Array.isArray(events) || !events.includes(event) || Boolean(origin) === Boolean(script)) return;
+    if (script) {
+      const url = new URL(script);
+      if (url.origin === 'https://script.google.com' && /^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url.pathname)
+        && !url.search && !url.hash && !url.username && !url.password) return { url, transport: 'apps-script' };
+      return;
+    }
     const url = new URL(origin);
     if (url.protocol === 'https:' && url.origin === origin) {
-      return new URL('/responses?' + new URLSearchParams({ event }), url);
+      return { url: new URL('/responses?' + new URLSearchParams({ event }), url), transport: 'worker' };
     }
   } catch {
     // Missing or invalid configuration keeps the controls hidden.
@@ -47,18 +55,34 @@ function eventEndpoint(event: string) {
   return undefined;
 }
 
-async function requestResponse(endpoint: URL, token: string, choice?: ResponseChoice): Promise<ResponseChoice> {
-  const headers = new Headers({ Authorization: 'Bearer ' + token });
-  if (choice !== undefined) headers.set('Content-Type', 'application/json');
-  const response = await fetch(endpoint, {
-    method: choice === undefined ? 'GET' : 'PUT',
-    headers, body: choice === undefined ? undefined : JSON.stringify({ response: choice }),
-    mode: 'cors', credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer',
-    signal: AbortSignal.timeout(10_000)
-  });
+async function requestResponse(endpoint: ResponseEndpoint, event: string, token: string, choice?: ResponseChoice): Promise<ResponseChoice> {
+  const appsScript = endpoint.transport === 'apps-script';
+  const common = { mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(12_000) } as const;
+  const response = appsScript
+    ? await fetch(endpoint.url, {
+      ...common, method: 'POST', redirect: 'follow',
+      body: new URLSearchParams({ payload: JSON.stringify({
+        operation: choice === undefined ? 'get' : 'set', event, token, response: choice
+      }) })
+    })
+    : await fetch(endpoint.url, {
+      ...common, method: choice === undefined ? 'GET' : 'PUT', redirect: 'error',
+      headers: choice === undefined
+        ? { Authorization: 'Bearer ' + token }
+        : { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: choice === undefined ? undefined : JSON.stringify({ response: choice })
+    });
   if (!response.ok) throw new Error('Response unavailable.');
+  if (appsScript) {
+    const destination = new URL(response.url);
+    if (destination.origin !== 'https://script.googleusercontent.com' || destination.pathname !== '/macros/echo') {
+      throw new Error('Response unavailable.');
+    }
+  }
   const body: unknown = await response.json();
-  if (typeof body === 'object' && body !== null && Object.keys(body).length === 1 && 'response' in body
+  if (typeof body === 'object' && body !== null && Object.keys(body).length === (appsScript ? 2 : 1)
+    && (!appsScript || ('ok' in body && body.ok === true)) && 'response' in body
     && (body.response === null || body.response === 'interested' || body.response === 'going')
     && (choice === undefined || body.response === choice)) return body.response;
   throw new Error('Response unavailable.');
@@ -95,7 +119,7 @@ export async function showEventResponses(root: HTMLElement, event: string) {
     render();
     try {
       token ??= await browserToken(event);
-      confirmed = await requestResponse(endpoint!, token, choice);
+      confirmed = await requestResponse(endpoint!, event, token, choice);
       status.textContent = confirmed
         ? 'Your response: ' + (confirmed === 'going' ? 'I’m going.' : 'I’m interested.')
         : choice === null ? 'Your response was removed.' : 'Choose how you’d like to respond.';
