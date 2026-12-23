@@ -72,6 +72,18 @@ const sailingCowEvents: UpcomingEvent[] = sailingCowDates.map((date) => ({
 export const upcomingEvents: UpcomingEvent[] = [
   ...sailingCowEvents,
   {
+    slug: 'lanyard-new-years-day-2027-01-01',
+    title: 'New Year’s Day Party with DJ Phelix',
+    date: '2027-01-01',
+    startTime: '12:00',
+    endTime: '16:00',
+    venue: 'The Lanyard Restaurant',
+    location: '429 Main St, Harwich Port, MA 02646',
+    description: 'Kick off 2027 with DJ Phelix at The Lanyard’s New Year’s Day brunch. This family-friendly party is open to the public.',
+    infoUrl: 'https://www.thelanyardrestaurant.com/live-entertainment/new-years-day-brunch-w-dj-phelix',
+    tags: ['Family Friendly', 'Holiday', 'Brunch', 'Midday', 'Afternoon', 'Restaurant / Bar']
+  },
+  {
     slug: 'yarmouth-seaside-festival-bonfire-2026-10-10',
     title: 'Yarmouth Seaside Festival Bonfire with DJ Phelix',
     date: '2026-10-10',
