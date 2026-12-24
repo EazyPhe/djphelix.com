@@ -1,0 +1,176 @@
+{
+  "browser": "159.0.8154.113",
+  "checks": 580,
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "slug": "karaoke",
+      "event": "Karaoke event",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "slug": "corporate-events",
+      "event": "Corporate event",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "slug": "birthdays-private-parties",
+      "event": "Birthday or private party",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "slug": "karaoke",
+      "event": "Karaoke event",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "slug": "corporate-events",
+      "event": "Corporate event",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "slug": "birthdays-private-parties",
+      "event": "Birthday or private party",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "slug": "karaoke",
+      "event": "Karaoke event",
+      "reduced": true,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "slug": "corporate-events",
+      "event": "Corporate event",
+      "reduced": true,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "slug": "birthdays-private-parties",
+      "event": "Birthday or private party",
+      "reduced": true,
+      "pass": true
+    },
+    {
+      "width": 320,
+      "height": 720,
+      "slug": "karaoke",
+      "event": "Karaoke event",
+      "reduced": true,
+      "pass": true
+    },
+    {
+      "width": 320,
+      "height": 720,
+      "slug": "corporate-events",
+      "event": "Corporate event",
+      "reduced": true,
+      "pass": true
+    },
+    {
+      "width": 320,
+      "height": 720,
+      "slug": "birthdays-private-parties",
+      "event": "Birthday or private party",
+      "reduced": true,
+      "pass": true
+    },
+    {
+      "width": 1081,
+      "height": 768,
+      "slug": "karaoke",
+      "event": "Karaoke event",
+      "reduced": true,
+      "pass": true
+    },
+    {
+      "width": 1081,
+      "height": 768,
+      "slug": "corporate-events",
+      "event": "Corporate event",
+      "reduced": true,
+      "pass": true
+    },
+    {
+      "width": 1081,
+      "height": 768,
+      "slug": "birthdays-private-parties",
+      "event": "Birthday or private party",
+      "reduced": true,
+      "pass": true
+    },
+    {
+      "width": 1080,
+      "height": 768,
+      "slug": "karaoke",
+      "event": "Karaoke event",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 1080,
+      "height": 768,
+      "slug": "corporate-events",
+      "event": "Corporate event",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 1080,
+      "height": 768,
+      "slug": "birthdays-private-parties",
+      "event": "Birthday or private party",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "slug": "karaoke",
+      "event": "Karaoke event",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "slug": "corporate-events",
+      "event": "Corporate event",
+      "reduced": false,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "slug": "birthdays-private-parties",
+      "event": "Birthday or private party",
+      "reduced": false,
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "submittedForms": 0
+}

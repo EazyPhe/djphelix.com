@@ -12,21 +12,23 @@ const serviceOfferings = [
   },
   {
     id: 'birthdays-private-parties',
+    eventType: 'Birthday or private party',
     category: 'Celebrations',
     title: 'Birthdays & private parties',
     description:
       'Music and event pacing shaped around the occasion, the guest list, and the atmosphere you want to create.',
-    actionLabel: 'Discuss a private event',
-    actionHref: '/contact/'
+    actionLabel: 'Explore private parties',
+    actionHref: '/birthdays-private-parties/'
   },
   {
     id: 'corporate-events',
+    eventType: 'Corporate event',
     category: 'Business & community',
     title: 'Corporate events',
     description:
       'Professional DJ and MC support for company gatherings, celebrations, and other business events.',
-    actionLabel: 'Discuss a corporate event',
-    actionHref: '/contact/'
+    actionLabel: 'Explore corporate events',
+    actionHref: '/corporate-events/'
   },
   {
     id: 'community-family-events',
@@ -39,12 +41,13 @@ const serviceOfferings = [
   },
   {
     id: 'karaoke',
+    eventType: 'Karaoke event',
     category: 'Entertainment',
     title: 'Karaoke',
     description:
       'Hosted karaoke for private events and public gatherings where the guests become part of the entertainment.',
-    actionLabel: 'Ask about karaoke',
-    actionHref: '/contact/'
+    actionLabel: 'Explore karaoke',
+    actionHref: '/karaoke/'
   },
   {
     id: 'nightlife-bar-events',
@@ -70,7 +73,14 @@ const primaryNavigation = [
   {
     label: 'Services',
     key: 'services',
-    activePaths: ['/services/', '/weddings/', '/events-nightlife/'],
+    activePaths: [
+      '/services/',
+      '/weddings/',
+      '/birthdays-private-parties/',
+      '/corporate-events/',
+      '/karaoke/',
+      '/events-nightlife/'
+    ],
     overview: {
       label: 'View all services',
       href: '/services/',
@@ -87,7 +97,7 @@ const primaryNavigation = [
           },
           {
             label: 'Birthdays & private parties',
-            href: '/services/#birthdays-private-parties',
+            href: '/birthdays-private-parties/',
             description: 'Personal celebrations with their own energy.'
           }
         ]
@@ -97,7 +107,7 @@ const primaryNavigation = [
         items: [
           {
             label: 'Corporate events',
-            href: '/services/#corporate-events',
+            href: '/corporate-events/',
             description: 'Company gatherings and business celebrations.'
           },
           {
@@ -112,7 +122,7 @@ const primaryNavigation = [
         items: [
           {
             label: 'Karaoke',
-            href: '/services/#karaoke',
+            href: '/karaoke/',
             description: 'Hosted sing-along entertainment.'
           },
           {
@@ -171,7 +181,7 @@ export const site = {
   googleReviewUrl: 'https://g.page/r/CbZ_mcw0cAKbEBM/review',
   canonicalUrl: 'https://djphelix.com',
   description:
-    'DJ Phelix is a Cape Cod DJ for weddings, private events, nightlife, and themed events.',
+    'DJ Phelix is a Cape Cod DJ and MC for weddings, private parties, corporate events, karaoke, nightlife, and themed events.',
   basedIn: 'Cape Cod, Massachusetts',
   serviceArea: 'Cape Cod and surrounding areas',
   primaryAction: 'Check availability',
@@ -459,8 +469,8 @@ export const site = {
         'A personal soundtrack and a clear event plan shaped around your people and your timeline.'
     },
     {
-      title: 'Private events',
-      href: '/services/#birthdays-private-parties',
+      title: 'Private parties',
+      href: '/birthdays-private-parties/',
       description:
         'A flexible approach for celebrations, gatherings, and nights that need their own energy.'
     },
@@ -485,3 +495,11 @@ export const site = {
 
 export const hasBookingEndpoint = Boolean(site.booking.formEndpoint);
 export const hasInquiryEmail = Boolean(site.contact.inquiryEmail);
+
+export function bookingHrefFor(path: string) {
+  const service = site.serviceOfferings.find((item) => item.actionHref === path);
+  if (!service || !('eventType' in service)) return '/contact/';
+
+  const type: (typeof site.eventTypes)[number] = service.eventType;
+  return `/contact/?eventType=${encodeURIComponent(type)}#booking-form`;
+}

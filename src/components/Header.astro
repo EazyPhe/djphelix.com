@@ -1,11 +1,12 @@
 ---
-import { site } from '../data/site';
+import { bookingHrefFor, site } from '../data/site';
 
 interface Props {
   currentPath: string;
 }
 
 const { currentPath } = Astro.props;
+const bookingHref = bookingHrefFor(currentPath);
 const isCurrent = (href: string) => {
   if (href.includes('#')) return false;
 
@@ -170,12 +171,12 @@ const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-
         ))}
       </ul>
 
-      <a class="button button-primary mobile-nav-cta" href="/contact/" data-nav-link>
+      <a class="button button-primary mobile-nav-cta" href={bookingHref} data-nav-link>
         {site.primaryAction}
       </a>
     </nav>
 
-    <a class="button button-primary header-cta" href="/contact/">{site.primaryAction}</a>
+    <a class="button button-primary header-cta" href={bookingHref}>{site.primaryAction}</a>
   </div>
 </header>
 
@@ -258,16 +259,15 @@ const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-
     menu.dataset.open = String(open);
     menu.toggleAttribute('inert', !open);
     menu.setAttribute('aria-hidden', String(!open));
-    document.body.classList.toggle('menu-is-open', open);
+    document.documentElement.classList.toggle('menu-is-open', open);
 
     if (menuBackdrop) {
       menuBackdrop.hidden = !open;
     }
 
     if (open) {
-      requestAnimationFrame(() => {
-        menu.querySelector<HTMLElement>('a, button:not([disabled])')?.focus();
-      });
+      menu.scrollTop = 0;
+      menuClose?.focus({ preventScroll: true });
     } else {
       closeDropdowns();
       if (returnFocus) menuToggle.focus();
@@ -278,7 +278,7 @@ const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-
     if (!menu || !menuToggle) return;
 
     closeDropdowns();
-    document.body.classList.remove('menu-is-open');
+    document.documentElement.classList.remove('menu-is-open');
     menuToggle.setAttribute('aria-expanded', 'false');
 
     if (mobileNavigationQuery.matches) {
@@ -314,6 +314,18 @@ const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-
   });
 
   document.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab' && menuToggle?.getAttribute('aria-expanded') === 'true') {
+      const last = menu?.querySelector<HTMLAnchorElement>('.mobile-nav-cta');
+      if (event.shiftKey && document.activeElement === menuClose && last) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last && menuClose) {
+        event.preventDefault();
+        menuClose.focus();
+      }
+      return;
+    }
+
     if (event.key !== 'Escape') return;
 
     const openDropdown = dropdowns.find((dropdown) =>
@@ -323,8 +335,9 @@ const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-
     if (openDropdown) {
       event.preventDefault();
       const toggle = openDropdown.querySelector<HTMLButtonElement>('[data-nav-dropdown-toggle]');
-      setDropdownOpen(openDropdown, false);
+      // Returning focus triggers focusin, so close the panel after focus settles.
       toggle?.focus();
+      setDropdownOpen(openDropdown, false);
       return;
     }
 

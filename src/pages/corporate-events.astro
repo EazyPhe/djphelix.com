@@ -1,0 +1,33 @@
+---
+import ServiceDetailPage from '../components/services/ServiceDetailPage.astro';
+---
+
+<ServiceDetailPage
+  metaTitle="Corporate Event DJ & MC on Cape Cod | DJ Phelix"
+  metaDescription="Book DJ and MC support for Cape Cod company parties, awards dinners and receptions. Plan introductions, music cues and dancing with DJ Phelix."
+  heading="Corporate events"
+  intro="You’ve got a welcome speech, three awards and a team ready to dance. I’ll work with your point person on introductions, music cues and the handoff from dinner to the dance floor."
+  image={{
+    src: '/images/hero-dj-console.png', width: 1536, height: 1024,
+    alt: 'A DJ adjusting the mixer under blue stage lighting'
+  }}
+  resource={{ label: 'Vendor resources', href: '/contact/#vendor-resources' }}
+  fitHeading="What’s on the agenda?"
+  occasions={[
+    ['Holiday parties', 'Give colleagues time to catch up over dinner, then open the dance floor with a few staff favorites.'],
+    ['Awards dinners', 'Plan a short musical cue for each honoree, a quiet moment for remarks and a clear introduction for the next speaker.'],
+    ['Client receptions', 'Keep conversation comfortable while guests arrive. We can bring the music down for a welcome and back up when mingling resumes.']
+  ]}
+  planningHeading="From the first cue to the last song"
+  steps={[
+    ['Send the schedule', 'Share the date, venue, guest count and a rough timeline. Mark any speeches, presentations or announcements you want me to handle.'],
+    ['Confirm the details', 'We’ll review name pronunciations, walk-up songs, lyric guidelines and who gives the cue if a speaker runs late.'],
+    ['Coordinate with the venue', 'Put me in touch with your event lead so we can check room access, setup time and the venue’s sound limits.']
+  ]}
+  faqs={[
+    ['Can you introduce our speakers?', 'Yes. Send the names, titles and order of appearance. A quick voice note helps with pronunciations, especially for award presentations.'],
+    ['What if our program runs long?', 'Choose one person to flag changes during the event. We can identify which music breaks to shorten and which cues need to stay in place.'],
+    ['How do we request a W-9?', 'Use the vendor resources link above. Include your organization, business email, event date and deadline so I can review the request privately.'],
+    ['What do you need for a quote?', 'Send the date, location, start and end times, estimated attendance and the parts of the program that need DJ or MC support.']
+  ]}
+/>

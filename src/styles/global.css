@@ -56,7 +56,7 @@ body {
   overflow-x: clip;
 }
 
-body.menu-is-open {
+html.menu-is-open {
   overflow: hidden;
 }
 
@@ -1411,6 +1411,11 @@ p {
 }
 
 @media (max-width: 1080px) {
+  /* Keep the fixed drawer and its backdrop anchored to the viewport. */
+  .site-header {
+    backdrop-filter: none;
+  }
+
   .header-cta {
     display: none;
   }
