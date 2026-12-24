@@ -1,0 +1,36 @@
+---
+import ServiceDetailPage from '../components/services/ServiceDetailPage.astro';
+import { site } from '../data/site';
+
+const highlight = site.media.highlights.find((clip) => clip.id === 'feel-the-room') ?? site.media.highlights[0];
+---
+
+<ServiceDetailPage
+  metaTitle="Birthday & Private Party DJ on Cape Cod | DJ Phelix"
+  metaDescription="Plan a Cape Cod birthday, surprise party or family celebration with DJ Phelix. Choose special songs, plan toasts and make room for every generation on the dance floor."
+  heading="Birthdays & private parties"
+  intro="Tell me the song that gets your best friend out of their chair or the one your family sings in the car. That’s where I start when I plan the music for your party."
+  image={{
+    src: highlight.formats[0].poster, width: 1920, height: 1080,
+    alt: 'Guests dancing together on a waterfront patio'
+  }}
+  resource={{ label: 'Watch party highlights', href: '/highlights/' }}
+  fitHeading="Who are we celebrating?"
+  occasions={[
+    ['Milestone birthdays', 'Pick a favorite track from each decade or save one special song for the moment the candles come out.'],
+    ['Surprise parties', 'Give one guest the job of texting the arrival cue. We’ll work out when to quiet the room and which song to play as the door opens.'],
+    ['Family reunions', 'Bring a few requests from each generation. We can mix family favorites with the songs the kids have been practicing all summer.']
+  ]}
+  planningHeading="A few details make it personal"
+  steps={[
+    ['Introduce your crowd', 'Tell me who the party is for, how many people are coming and where you’re getting together. Include your date and times.'],
+    ['Make two short lists', 'Send the songs you’d love to hear and the ones you want me to skip. A favorite artist or a shared playlist works too.'],
+    ['Pick your moments', 'We’ll time the entrance, toasts and cake, then leave room to follow the dancers once the party gets going.']
+  ]}
+  faqs={[
+    ['Can guests request songs?', 'You can open requests to everyone or keep the music to your own list. Let me know which songs to leave out, even if someone asks for them.'],
+    ['Can you announce a toast or lead Happy Birthday?', 'Yes. Tell me who’s speaking, how to pronounce their name and who will signal that the cake is ready.'],
+    ['How do you plan for different ages?', 'Tell me who will be there, any guidelines for lyrics and a few songs that bring everyone together. We can plan a family dance early if younger guests leave before the end.'],
+    ['Can we add a karaoke set?', 'Tell me how long you’d like guests to sing and whether you have a few songs in mind. We can check the song choices and timing while planning the party.']
+  ]}
+/>

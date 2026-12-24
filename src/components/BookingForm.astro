@@ -7,6 +7,8 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
 ---
 
 <form
+  id="booking-form"
+  aria-labelledby="booking-form-heading"
   class="booking-form"
   action={formAction}
   method={site.booking.method}
@@ -157,8 +159,13 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
       phone.setCustomValidity((phone.required || phone.value.trim()) && phone.value.replace(/[^0-9]/g, '').length < 7 ? 'Enter your phone number for a call or text.' : '');
       end.setCustomValidity(end.value && end.value === field('startTime').value ? 'Choose a different end time or leave it blank.' : '');
     };
-    if (new URLSearchParams(location.search).get('event') === 'wedding' && !field('eventType').value) {
-      field('eventType').value = 'Wedding';
+    const eventType = field('eventType') as HTMLSelectElement;
+    const params = new URLSearchParams(location.search);
+    const requested = params.get('event') === 'wedding' ? 'Wedding' : params.get('eventType');
+    if (!eventType.value && requested && Array.from(eventType.options).some(
+      (option) => !option.disabled && option.value === requested
+    )) {
+      eventType.value = requested;
     }
     form.addEventListener('input', sync);
     form.addEventListener('change', sync);
@@ -189,6 +196,10 @@ const submitLabel = hasBookingEndpoint ? 'Send booking inquiry' : 'Prepare inqui
 </script>
 
 <style>
+  .booking-form {
+    scroll-margin-top: 7rem;
+  }
+
   .form-honeypot {
     position: absolute;
     left: -10000px;

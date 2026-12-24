@@ -1,5 +1,5 @@
 ---
-import { hasInquiryEmail, site } from '../data/site';
+import { bookingHrefFor, hasInquiryEmail, site } from '../data/site';
 ---
 
 <footer class="site-footer">
@@ -10,7 +10,7 @@ import { hasInquiryEmail, site } from '../data/site';
         <h2 id="footer-cta-heading">Tell us what the room needs.</h2>
         <p>Share your date, venue and event type to check availability.</p>
       </div>
-      <a class="button button-primary" href="/contact/">Start a booking inquiry</a>
+      <a class="button button-primary" href={bookingHrefFor(Astro.url.pathname)}>Start a booking inquiry</a>
     </section>
 
     <div class="footer-grid">

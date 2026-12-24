@@ -1,0 +1,193 @@
+---
+import ArrowIcon from '../ArrowIcon.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { bookingHrefFor, site } from '../../data/site';
+
+interface Props {
+  metaTitle: string;
+  metaDescription: string;
+  heading: string;
+  intro: string;
+  image: { src: string; alt: string; width: number; height: number };
+  resource: { label: string; href: string };
+  fitHeading: string;
+  occasions: readonly (readonly [title: string, description: string])[];
+  planningHeading: string;
+  steps: readonly (readonly [title: string, description: string])[];
+  faqs: readonly (readonly [question: string, answer: string])[];
+}
+
+const {
+  metaTitle, metaDescription, heading, intro, image, resource,
+  fitHeading, occasions, planningHeading, steps, faqs
+} = Astro.props;
+
+const inquiryHref = bookingHrefFor(Astro.url.pathname);
+---
+
+<BaseLayout title={metaTitle} description={metaDescription}>
+  <section class="service-hero" aria-labelledby="service-title">
+    <div class="site-shell service-hero-grid">
+      <div>
+        <a class="section-number back-link" href="/services/">All services</a>
+        <h1 id="service-title">{heading}</h1>
+        <p>{intro}</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href={inquiryHref}>
+            {site.primaryAction}<ArrowIcon />
+          </a>
+          <a class="button button-secondary" href={resource.href}>{resource.label}</a>
+        </div>
+      </div>
+      <img {...image} fetchpriority="high" />
+    </div>
+  </section>
+
+  <section class="service-row-section" aria-labelledby="occasions-heading">
+    <div class="site-shell service-split">
+      <div>
+        <p class="section-number">Occasions</p>
+        <h2 id="occasions-heading">{fitHeading}</h2>
+      </div>
+      <div class="occasions">
+        {occasions.map(([title, description]) => (
+          <article>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="service-row-section planning" aria-labelledby="planning-heading">
+    <div class="site-shell">
+      <p class="section-number">Planning together</p>
+      <h2 id="planning-heading">{planningHeading}</h2>
+      <ol class="process-list">
+        {steps.map(([title, description], index) => (
+          <li>
+            <span aria-hidden="true">0{index + 1}</span>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="service-row-section" aria-labelledby="questions-heading">
+    <div class="site-shell service-split">
+      <div>
+        <p class="section-number">Questions</p>
+        <h2 id="questions-heading">Before you book</h2>
+      </div>
+      <div>
+        {faqs.map(([question, answer]) => (
+          <details>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .service-hero-grid,
+  .service-split {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+  }
+
+  .service-hero-grid {
+    align-items: center;
+    padding-block: var(--space-4);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .back-link::after { display: none; }
+  .back-link::before { content: '←'; margin-right: 0.65rem; font-size: 1.1rem; }
+  .back-link:hover { color: var(--brand-yellow); }
+
+  h1 {
+    font-size: clamp(2.6rem, 5.85vw, 5.7rem);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .service-hero p {
+    max-width: 33rem;
+    margin-bottom: var(--space-2);
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+  }
+
+  .service-hero img {
+    width: 100%;
+    height: clamp(22rem, 36vw, 33rem);
+    object-fit: cover;
+    object-position: 65% center;
+    background: var(--canvas-raised);
+  }
+
+  .service-row-section {
+    padding-block: clamp(3rem, 6.5vw, 6rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .service-split { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); }
+  h2 { max-width: 17ch; line-height: 1.08; text-wrap: balance; }
+  .planning { background: var(--canvas-raised); }
+  .planning h2 { max-width: 28ch; margin-bottom: var(--space-3); }
+  .process-list li { min-height: 0; padding-bottom: 0; }
+  .process-list li > span { margin-bottom: 1.25rem; font-size: 1.5rem; }
+  .occasions article + article,
+  details + details { border-top: 1px solid var(--line); }
+  .occasions article + article { padding-top: var(--space-2); }
+  .occasions article:not(:last-child) { padding-bottom: var(--space-2); }
+  .occasions p { margin: 0; max-width: 58ch; }
+  details p { max-width: 58ch; padding-right: 1rem; margin-bottom: 1.5rem; }
+
+  summary {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.25rem 0;
+    list-style: none;
+    font-size: clamp(1rem, 1.45vw, 1.2rem);
+    font-weight: 680;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--coral-bright); }
+  summary::after {
+    content: '';
+    flex: 0 0 1rem;
+    height: 1rem;
+    color: var(--coral-bright);
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  }
+  details[open] summary::after { background-size: 100% 2px, 0 0; }
+
+  @media (max-width: 760px) {
+    .service-hero-grid, .service-split { grid-template-columns: 1fr; gap: 1.65rem; }
+    .service-hero-grid { padding-block: 1.25rem 2.5rem; }
+    .hero-actions { max-width: none; }
+    .service-hero img { height: auto; aspect-ratio: 3 / 2; }
+    .process-list li { padding: 1.5rem 0; }
+    .process-list li:last-child { padding-bottom: 0; }
+    .process-list li > span { margin-bottom: 0.75rem; }
+  }
+</style>

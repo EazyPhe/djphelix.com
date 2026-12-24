@@ -1,0 +1,33 @@
+---
+import ServiceDetailPage from '../components/services/ServiceDetailPage.astro';
+---
+
+<ServiceDetailPage
+  metaTitle="Karaoke DJ & Host on Cape Cod | DJ Phelix"
+  metaDescription="Plan a hosted karaoke night on Cape Cod with DJ Phelix. Talk through singer sign-ups, duets, song requests and DJ sets for your party or venue."
+  heading="Karaoke nights"
+  intro="Who’s taking the first verse? I’ll get the sign-ups going, introduce the singers and keep the music moving between turns. Bring a duet partner or sing along from your table."
+  image={{
+    src: '/video/djphelix-home-hero-v1-poster.jpg', width: 1280, height: 720,
+    alt: 'Guests singing along under pink lights'
+  }}
+  resource={{ label: 'Browse karaoke ideas', href: '/playlists/?playlist=karaoke-ideas' }}
+  fitHeading="Who’s on the mic?"
+  occasions={[
+    ['Friends & family', 'Start a birthday night with a song the whole table knows. A group chorus gives first-time singers a little backup.'],
+    ['Bars & restaurants', 'Let regulars know how to get on the list and when the last round of songs starts. We can plan the first set around dinner service.'],
+    ['Company socials', 'Invite coworkers to pair up for a duet or cheer on their team. I leave the choice to sing up to each guest.']
+  ]}
+  planningHeading="How the night comes together"
+  steps={[
+    ['Pick the format', 'Tell me if you want a full karaoke night or a few rounds between DJ sets. Include the date, venue and rough guest count.'],
+    ['Choose a few songs', 'Send titles and artists for any must-have tracks. I’ll check which karaoke versions are available before the event.'],
+    ['Plan the rotation', 'We’ll work out where guests sign up, where they’ll sing and how to make room for new voices as the list grows.']
+  ]}
+  faqs={[
+    ['Can we switch from karaoke to dancing?', 'Yes. Tell me when you’d like to open the dance floor so we can plan the last few singers and the first DJ set together.'],
+    ['Can we keep it family-friendly?', 'Let me know the age range and your rules for lyrics. We’ll go over song choices and how to handle requests before the first singer steps up.'],
+    ['What if only a few people sign up?', 'We can start with a group song or mix in DJ tracks between turns. Tell me which option feels right for your group.'],
+    ['Is every song on the playlist available to sing?', 'The playlist is there for inspiration. Send me your favorites so I can check the specific version you want.']
+  ]}
+/>
